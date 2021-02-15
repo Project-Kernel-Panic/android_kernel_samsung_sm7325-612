@@ -226,7 +226,7 @@ static struct qcom_icc_node qnm_cnoc_datapath = {
 
 static const struct qcom_icc_qosbox qxm_crypto_qos = {
 	.prio = 2,
-	.urg_fwd = 1,
+	.urg_fwd = 0,
 	.prio_fwd_disable = 0,
 	.num_ports = 1,
 	.port_offsets = { 0x1d000 },
@@ -260,30 +260,13 @@ static struct qcom_icc_node qxm_ipa = {
 	.links = { SLAVE_A2NOC_SNOC },
 };
 
-static const struct qcom_icc_qosbox xm_pcie3_0_qos = {
-	.prio = 2,
-	.urg_fwd = 0,
-	.prio_fwd_disable = 0,
-	.num_ports = 1,
-	.port_offsets = { 0xd000 },
-};
-
 static struct qcom_icc_node xm_pcie3_0 = {
 	.name = "xm_pcie3_0",
 	.id = MASTER_PCIE_0,
 	.channels = 1,
 	.buswidth = 8,
-	.qosbox = &xm_pcie3_0_qos,
 	.num_links = 1,
 	.links = { SLAVE_ANOC_PCIE_GEM_NOC },
-};
-
-static const struct qcom_icc_qosbox xm_pcie3_1_qos = {
-	.prio = 2,
-	.urg_fwd = 0,
-	.prio_fwd_disable = 0,
-	.num_ports = 1,
-	.port_offsets = { 0xf000 },
 };
 
 static struct qcom_icc_node xm_pcie3_1 = {
@@ -291,7 +274,6 @@ static struct qcom_icc_node xm_pcie3_1 = {
 	.id = MASTER_PCIE_1,
 	.channels = 1,
 	.buswidth = 8,
-	.qosbox = &xm_pcie3_1_qos,
 	.num_links = 1,
 	.links = { SLAVE_ANOC_PCIE_GEM_NOC },
 };
@@ -565,20 +547,11 @@ static struct qcom_icc_node qnm_mnoc_sf = {
 	.links = { SLAVE_GEM_NOC_CNOC, SLAVE_LLCC },
 };
 
-static const struct qcom_icc_qosbox qnm_pcie_qos = {
-	.prio = 2,
-	.urg_fwd = 0,
-	.prio_fwd_disable = 0,
-	.num_ports = 1,
-	.port_offsets = { 0xd2000 },
-};
-
 static struct qcom_icc_node qnm_pcie = {
 	.name = "qnm_pcie",
 	.id = MASTER_ANOC_PCIE_GEM_NOC,
 	.channels = 1,
 	.buswidth = 16,
-	.qosbox = &qnm_pcie_qos,
 	.num_links = 2,
 	.links = { SLAVE_GEM_NOC_CNOC, SLAVE_LLCC },
 };
