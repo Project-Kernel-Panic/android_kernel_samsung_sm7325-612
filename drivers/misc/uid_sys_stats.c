@@ -29,7 +29,7 @@
 #include <linux/sizes.h>
 #include <linux/slab.h>
 #include <linux/uaccess.h>
-#include <linux/spinlock_types.h>
+#include <linux/rtmutex.h>
 #include <linux/pm_qos.h>
 #include <trace/hooks/power.h>
 #include <trace/events/sched.h>
@@ -38,7 +38,7 @@
 #define UID_HASH_NUMS	(1 << UID_HASH_BITS)
 DECLARE_HASHTABLE(hash_table, UID_HASH_BITS);
 /* uid_lock[bkt] ensure consistency of hash_table[bkt] */
-spinlock_t uid_lock[UID_HASH_NUMS];
+static struct rt_mutex uid_lock[UID_HASH_NUMS];
 /* Serializes uid_io_show(), which owns uid_entry->io_curr and snap_*. */
 static DEFINE_MUTEX(uid_io_lock);
 /* Size of the last /proc/uid_io/stats output, used to size the next read. */
@@ -136,7 +136,7 @@ static void init_hash_table_and_lock(void)
 
 	hash_init(hash_table);
 	for (i = 0; i < UID_HASH_NUMS; i++)
-		spin_lock_init(&uid_lock[i]);
+		rt_mutex_init(&uid_lock[i]);
 }
 
 static inline int uid_to_bkt(uid_t uid)
@@ -146,27 +146,27 @@ static inline int uid_to_bkt(uid_t uid)
 
 static inline int trylock_uid(uid_t uid)
 {
-	return spin_trylock(&uid_lock[uid_to_bkt(uid)]);
+	return rt_mutex_trylock(&uid_lock[uid_to_bkt(uid)]);
 }
 
 static inline void lock_uid(uid_t uid)
 {
-	spin_lock(&uid_lock[uid_to_bkt(uid)]);
+	rt_mutex_lock(&uid_lock[uid_to_bkt(uid)]);
 }
 
 static inline void unlock_uid(uid_t uid)
 {
-	spin_unlock(&uid_lock[uid_to_bkt(uid)]);
+	rt_mutex_unlock(&uid_lock[uid_to_bkt(uid)]);
 }
 
 static inline void lock_uid_by_bkt(u32 bkt)
 {
-	spin_lock(&uid_lock[bkt]);
+	rt_mutex_lock(&uid_lock[bkt]);
 }
 
 static inline void unlock_uid_by_bkt(u32 bkt)
 {
-	spin_unlock(&uid_lock[bkt]);
+	rt_mutex_unlock(&uid_lock[bkt]);
 }
 
 static u64 compute_write_bytes(const struct task_io_accounting *ioac)
