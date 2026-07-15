@@ -140,7 +140,7 @@ int qcom_q6v5_prepare(struct qcom_q6v5 *q6v5)
 	reinit_completion(&q6v5->start_done);
 	reinit_completion(&q6v5->stop_done);
 
-	q6v5->running = true;
+	atomic_set(&q6v5->running, 1);
 	q6v5->handover_issued = false;
 
 	enable_irq(q6v5->handover_irq);
@@ -403,8 +403,12 @@ static irqreturn_t q6v5_wdog_interrupt(int irq, void *data)
 	if (q6v5->early_boot && !completion_done(&q6v5->subsys_booted))
 		complete(&q6v5->subsys_booted);
 
-	/* Sometimes the stop triggers a watchdog rather than a stop-ack */
-	if (!q6v5->running) {
+	/*
+	 * Atomically clear running. If it was already false the DSP was either
+	 * being stopped normally (use wdog as stop-ack) or the fatal handler
+	 * already claimed this crash -- either way, don't double-process.
+	 */
+	if (!atomic_xchg(&q6v5->running, 0)) {
 		complete(&q6v5->stop_done);
 		return IRQ_HANDLED;
 	}
@@ -434,8 +438,6 @@ static irqreturn_t q6v5_wdog_interrupt(int irq, void *data)
 		}
 	}
 
-	q6v5->running = false;
-
 	trace_rproc_qcom_event(dev_name(q6v5->dev), "q6v5_wdog", msg ? msg : "");
 	if (q6v5->ssr_subdev)
 		qcom_notify_early_ssr_clients(q6v5->ssr_subdev);
@@ -461,7 +463,12 @@ static irqreturn_t q6v5_fatal_interrupt(int irq, void *data)
 	if (q6v5->early_boot && !completion_done(&q6v5->subsys_booted))
 		complete(&q6v5->subsys_booted);
 
-	if (!q6v5->running)
+	/*
+	 * Atomically claim the crash. If running was already false, the wdog
+	 * handler already claimed it (or the DSP is being stopped) -- drop the
+	 * duplicate fatal to avoid triggering a second recovery cycle.
+	 */
+	if (!atomic_xchg(&q6v5->running, 0))
 		return IRQ_HANDLED;
 
 	dev_err(q6v5->dev, "rproc crash at cycle:%llu, recovery state: %s\n",
@@ -497,8 +504,6 @@ static irqreturn_t q6v5_fatal_interrupt(int irq, void *data)
 		dev_err(q6v5->dev, "Failed to queue symbol loader work\n");
 	}
 #endif
-	q6v5->running = false;
-
 	trace_rproc_qcom_event(dev_name(q6v5->dev), "q6v5_fatal", msg ? msg : "");
 
 	if (q6v5->ssr_subdev)
@@ -591,7 +596,7 @@ int qcom_q6v5_request_stop(struct qcom_q6v5 *q6v5, struct qcom_sysmon *sysmon)
 {
 	int ret;
 
-	q6v5->running = false;
+	atomic_set(&q6v5->running, 0);
 
 	/* Don't perform SMP2P dance if remote isn't running */
 	if (qcom_sysmon_shutdown_acked(sysmon) || (q6v5->rproc->state != RPROC_RUNNING))
