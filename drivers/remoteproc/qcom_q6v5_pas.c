@@ -1551,6 +1551,15 @@ static int adsp_attach(struct rproc *rproc)
 		}
 		atomic_set(&adsp->q6v5.running, 1);
 
+		/*
+		 * Balance the disable_irq() from qcom_q6v5_init(). The handover IRQ
+		 * was never enabled in this path (adsp_start/qcom_q6v5_prepare was
+		 * not called for early_boot). Mark handover_issued so adsp_stop does
+		 * not try to release resources that were never acquired via attach.
+		 */
+		adsp->q6v5.handover_issued = true;
+		enable_irq(adsp->q6v5.handover_irq);
+
 		if (!adsp->firmware) {
 			ret = request_firmware(&adsp->firmware, rproc->firmware, adsp->dev);
 			if (ret) {
