@@ -2460,7 +2460,7 @@ static void d_wait_lookup(struct dentry *dentry)
 		DECLARE_WAITQUEUE(wait, current);
 		add_wait_queue(dentry->d_wait, &wait);
 		do {
-			set_current_state(TASK_UNINTERRUPTIBLE);
+			set_current_state(TASK_UNINTERRUPTIBLE | TASK_FREEZABLE);
 			spin_unlock(&dentry->d_lock);
 			schedule();
 			spin_lock(&dentry->d_lock);
