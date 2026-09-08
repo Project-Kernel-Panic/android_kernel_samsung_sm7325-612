@@ -3660,6 +3660,7 @@ static const char *open_last_lookups(struct nameidata *nd,
 	bool got_write = false;
 	struct dentry *dentry;
 	const char *res;
+	int error;
 
 	nd->flags |= op->intent;
 
@@ -3696,9 +3697,14 @@ static const char *open_last_lookups(struct nameidata *nd,
 		 */
 	}
 	if (open_flag & O_CREAT)
-		inode_lock(dir->d_inode);
+		error = down_write_killable(&dir->d_inode->i_rwsem);
 	else
-		inode_lock_shared(dir->d_inode);
+		error = down_read_killable(&dir->d_inode->i_rwsem);
+	if (error) {
+		if (got_write)
+			mnt_drop_write(nd->path.mnt);
+		return ERR_PTR(error);
+	}
 	dentry = lookup_open(nd, file, op, got_write);
 	if (!IS_ERR(dentry)) {
 		if (file->f_mode & FMODE_CREATED)
