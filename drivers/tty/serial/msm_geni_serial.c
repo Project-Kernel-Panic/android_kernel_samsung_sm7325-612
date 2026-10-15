@@ -4546,6 +4546,22 @@ static void msm_geni_serial_handle_isr(struct uart_port *uport,
 		} else {
 			UART_LOG_DBG(msm_port->ipc_log_irqstatus, uport->dev,
 				     "Port is closed!\n");
+			/*
+			 * port is closed, but a cancel/abort issued by
+			 * stop_rx_sequencer()/stop_tx_sequencer() may still
+			 * be outstanding. Signal its completion so
+			 * geni_wait_for_cmd_done() does not time out and
+			 * escalate (cancel -> abort -> FSM reset) against an
+			 * already-closed port.
+			 */
+			if (dma_tx_status & (TX_RESET_DONE | TX_GENI_CANCEL_IRQ))
+				m_cmd_done = true;
+			if (m_irq_status & (M_CMD_CANCEL_EN | M_CMD_ABORT_EN))
+				m_cmd_done = true;
+			if (dma_rx_status & (RX_RESET_DONE | RX_GENI_CANCEL_IRQ))
+				s_cmd_done = true;
+			if (s_irq_status & (S_CMD_CANCEL_EN | S_CMD_ABORT_EN))
+				s_cmd_done = true;
 			msm_geni_serial_clear_irqs(uport);
 		}
 	}
