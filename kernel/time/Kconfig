@@ -9,6 +9,9 @@
 config CLOCKSOURCE_WATCHDOG
 	bool
 
+config ALARMTIMER_RTC_DEV_WAKEUP
+	def_bool SEC_SM7325_5_4_COMPAT
+
 # Architecture has extra clocksource data
 config ARCH_CLOCKSOURCE_DATA
 	bool
