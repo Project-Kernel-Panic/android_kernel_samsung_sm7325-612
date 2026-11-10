@@ -17,6 +17,9 @@ config CPU_FREQ
 
 	  If in doubt, say N.
 
+config CPU_FREQ_GOV_SCHEDUTIL_SPLIT_RATE_LIMITS
+	def_bool SEC_SM7325_5_4_COMPAT
+
 if CPU_FREQ
 
 config CPU_FREQ_GOV_ATTR_SET
