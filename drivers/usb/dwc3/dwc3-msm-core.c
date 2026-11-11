@@ -7312,7 +7312,8 @@ static void dwc3_msm_remove(struct platform_device *pdev)
 	}
 
 	msm_dwc3_perf_vote_enable(mdwc, false);
-	cancel_work_sync(&mdwc->sm_work);
+	if (current_work() != &mdwc->sm_work)
+		cancel_work_sync(&mdwc->sm_work);
 
 	/*
 	 * The core may never have come up (mdwc->dwc3 NULL), and sm_work
