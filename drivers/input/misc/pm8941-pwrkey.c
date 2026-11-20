@@ -81,6 +81,7 @@ struct pm8941_pwrkey {
 	ktime_t sw_debounce_end_time;
 	bool last_status;
 	const struct pm8941_data *data;
+	struct device *wakeup_dev;
 };
 
 static int pm8941_reboot_notify(struct notifier_block *nb,
@@ -223,7 +224,7 @@ static int pm8941_pwrkey_suspend(struct device *dev)
 {
 	struct pm8941_pwrkey *pwrkey = dev_get_drvdata(dev);
 
-	if (device_may_wakeup(dev))
+	if (device_may_wakeup(pwrkey->wakeup_dev))
 		enable_irq_wake(pwrkey->irq);
 
 	return 0;
@@ -233,7 +234,7 @@ static int pm8941_pwrkey_resume(struct device *dev)
 {
 	struct pm8941_pwrkey *pwrkey = dev_get_drvdata(dev);
 
-	if (device_may_wakeup(dev))
+	if (device_may_wakeup(pwrkey->wakeup_dev))
 		disable_irq_wake(pwrkey->irq);
 
 	return 0;
@@ -403,7 +404,13 @@ static int pm8941_pwrkey_probe(struct platform_device *pdev)
 	}
 
 	platform_set_drvdata(pdev, pwrkey);
-	device_init_wakeup(&pdev->dev, 1);
+	if (IS_ENABLED(CONFIG_POWER_RESET_QCOM_PON_PARENT_WAKEUP) &&
+	    regmap_node != pdev->dev.of_node && device_can_wakeup(pdev->dev.parent)) {
+		pwrkey->wakeup_dev = pdev->dev.parent;
+	} else {
+		pwrkey->wakeup_dev = &pdev->dev;
+		device_init_wakeup(&pdev->dev, 1);
+	}
 
 	return 0;
 }
