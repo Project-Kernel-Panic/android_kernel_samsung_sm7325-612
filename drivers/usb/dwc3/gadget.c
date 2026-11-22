@@ -4698,6 +4698,7 @@ static void dwc_gadget_release(struct device *dev)
 	kfree(gadget);
 }
 
+
 /**
  * dwc3_gadget_init - initializes gadget related registers
  * @dwc: pointer to our controller context structure
@@ -4709,6 +4710,7 @@ int dwc3_gadget_init(struct dwc3 *dwc)
 	int ret;
 	int irq;
 	struct device *dev;
+
 
 	irq = dwc3_gadget_get_irq(dwc);
 	if (irq < 0) {
@@ -4835,6 +4837,7 @@ void dwc3_gadget_exit(struct dwc3 *dwc)
 {
 	if (!dwc->gadget)
 		return;
+
 
 	dwc3_enable_susphy(dwc, true);
 	usb_del_gadget(dwc->gadget);
