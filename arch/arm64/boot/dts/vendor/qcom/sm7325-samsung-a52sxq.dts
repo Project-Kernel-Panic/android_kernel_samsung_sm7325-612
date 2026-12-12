@@ -7,6 +7,7 @@
 
 #include "sm7325-samsung-common.dtsi"
 #include "sm7325-samsung-touch.dtsi"
+#include "sm7325-samsung-display.dtsi"
 
 / {
 	model = "Samsung Galaxy A52s 5G";

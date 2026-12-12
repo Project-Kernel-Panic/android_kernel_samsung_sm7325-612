@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Display of the Samsung Galaxy A52s 5G: DSI pins, the sde_dsi/sde_wb nodes,
+ * the S6E3FC3_AMS646YD01 panel and the PBA booting panel.
+ *
+ * Values come from the phone's stock device tree (yupik base plus the
+ * a52sxq_kor_single_w00_r02 overlay).
+ */
+
+#include "sm7325-samsung-display-board.dtsi"
+#include "sm7325-samsung-panel-s6e3fc3.dtsi"
+#include "sm7325-samsung-panel-pba.dtsi"
