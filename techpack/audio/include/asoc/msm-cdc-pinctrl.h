@@ -16,8 +16,8 @@ extern int msm_cdc_pinctrl_get_state(struct device_node *np);
 extern int msm_cdc_get_gpio_state(struct device_node *np);
 extern int msm_cdc_pinctrl_set_wakeup_capable(struct device_node *np,
 					      bool enable);
-static inline int msm_cdc_pinctrl_drv_init(void);
-static inline void msm_cdc_pinctrl_drv_exit(void);
+extern int msm_cdc_pinctrl_drv_init(void);
+extern void msm_cdc_pinctrl_drv_exit(void);
 
 #else
 static inline int msm_cdc_pinctrl_select_sleep_state(struct device_node *np)

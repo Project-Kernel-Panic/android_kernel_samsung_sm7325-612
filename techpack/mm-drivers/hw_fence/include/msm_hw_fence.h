@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
- * Copyright (c) 2020, The Linux Foundation. All rights reserved.
- * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * Copyright (c) 2020 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2021-2025 Qualcomm Innovation Center, Inc. All rights reserved.
  */
 
 #ifndef __MSM_HW_FENCE_H
@@ -9,9 +9,6 @@
 
 #include <linux/types.h>
 #include <linux/dma-fence.h>
-
-extern struct hw_fence_driver_data *hw_fence_drv_data;
-extern bool hw_fence_driver_enable;
 
 /**
  * MSM_HW_FENCE_FLAG_ENABLED_BIT - Hw-fence is enabled for the dma_fence.
@@ -98,26 +95,6 @@ struct msm_hw_fence_hfi_queue_table_header {
 };
 
 /**
- * struct msm_hw_fence_hfi_queue_table_header_v2 - Version 2 of HFI queue table structure.
- * @version: HFI protocol version.
- * @size: Queue table size in dwords.
- * @qhdr0_offset: First queue header offset (dwords) in this table.
- * @qhdr_size: Queue header size.
- * @num_q: Number of queues defined in this table.
- * @num_active_q: Number of active queues.
- * @reserved: reserved memory used for 64-byte alignment
- */
-struct msm_hw_fence_hfi_queue_table_header_v2 {
-	u32 version;
-	u32 size;
-	u32 qhdr0_offset;
-	u32 qhdr_size;
-	u32 num_q;
-	u32 num_active_q;
-	u32 reserved[10];
-};
-
-/**
  * struct msm_hw_fence_hfi_queue_header - HFI queue header structure.
  * @status: Active = 1, Inactive = 0.
  * @start_addr: Starting address of the queue.
@@ -153,50 +130,6 @@ struct msm_hw_fence_hfi_queue_header {
 	u32 tx_irq_status;
 	u32 read_index;
 	u32 write_index;
-};
-
-/**
- * struct msm_hw_fence_hfi_queue_header - HFI queue header structure.
- * @status: Active = 1, Inactive = 0.
- * @start_addr: Starting address of the queue.
- * @type: Queue type (rx/tx).
- * @queue_size: Size of the queue.
- * @pkt_size: Size of the queue packet entries,
- *            0 - means variable size of message in the queue,
- *            non-zero - size of the packet, fixed.
- * @pkt_drop_cnt: Number of packets drop by sender.
- * @rx_wm: Receiver watermark, applicable in event driven mode.
- * @tx_wm: Sender watermark, applicable in event driven mode.
- * @rx_req: Receiver sets this bit if queue is empty.
- * @tx_req: Sender sets this bit if queue is full.
- * @rx_irq_status: Receiver sets this bit and triggers an interrupt to the
- *                 sender after packets are dequeued. Sender clears this bit.
- * @tx_irq_status: Sender sets this bit and triggers an interrupt to the
- *                 receiver after packets are queued. Receiver clears this bit.
- * @init_reserved: reservation for 64-byte alignment of read and write indexes
- * @read_index: read index of the queue.
- * @read_index_reserved: reservation for 64-byte alignment of read and write indexes
- * @write_index: write index of the queue.
- * @write_index_reserved: reservation for 64-byte alignment of read and write indexes
- */
-struct msm_hw_fence_hfi_queue_header_v2 {
-	u32 status;
-	u32 start_addr;
-	u32 type;
-	u32 queue_size;
-	u32 pkt_size;
-	u32 pkt_drop_cnt;
-	u32 rx_wm;
-	u32 tx_wm;
-	u32 rx_req;
-	u32 tx_req;
-	u32 rx_irq_status;
-	u32 tx_irq_status;
-	u32 init_reserved[4];
-	u32 read_index;
-	u32 read_index_reserved[15];
-	u32 write_index;
-	u32 write_index_reserved[15];
 };
 
 /**
@@ -255,19 +188,6 @@ typedef void (*msm_hw_fence_error_cb_t)(u32 handle, int error, void *cb_data);
  * @HW_FENCE_CLIENT_ID_VAL6: debug Validation client 6.
  * @HW_FENCE_CLIENT_ID_IPE: IPE Client.
  * @HW_FENCE_CLIENT_ID_VPU: VPU Client.
- * @HW_FENCE_CLIENT_ID_LSR0: LSR0 Client 0.
- * @HW_FENCE_CLIENT_ID_DCP0: DCP0 Client 0.
- * @HW_FENCE_CLIENT_ID_GPU1: GPU1 Client 0.
- * @HW_FENCE_CLIENT_ID_DPU1: DPU1 Client 0.
- * @HW_FENCE_CLIENT_ID_TEST1: TEST1 Client 0.
- * @HW_FENCE_CLIENT_ID_TEST2: TEST2 Client 0.
- * @HW_FENCE_CLIENT_ID_TEST3: TEST3 Client 0.
- * @HW_FENCE_CLIENT_ID_TEST4: TEST4 Client 0.
- * @HW_FENCE_CLIENT_ID_NSP0: NSP0 Client 0.
- * @HW_FENCE_CLIENT_ID_NSP1: NSP1 Client 0.
- * @HW_FENCE_CLIENT_ID_NSP2: NSP2 Client 0.
- * @HW_FENCE_CLIENT_ID_NSP3: NSP3 Client 0.
- * @HW_FENCE_CLIENT_ID_IPA: IPA Client 0.
  * @HW_FENCE_CLIENT_ID_IFE0: IFE0 Client 0.
  * @HW_FENCE_CLIENT_ID_IFE1: IFE1 Client 0.
  * @HW_FENCE_CLIENT_ID_IFE2: IFE2 Client 0.
@@ -281,36 +201,22 @@ typedef void (*msm_hw_fence_error_cb_t)(u32 handle, int error, void *cb_data);
  */
 enum hw_fence_client_id {
 	HW_FENCE_CLIENT_ID_CTX0 = 0x1,
-	HW_FENCE_CLIENT_ID_CTL0 = HW_FENCE_CLIENT_ID_CTX0 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
+	HW_FENCE_CLIENT_ID_CTL0,
 	HW_FENCE_CLIENT_ID_CTL1,
 	HW_FENCE_CLIENT_ID_CTL2,
 	HW_FENCE_CLIENT_ID_CTL3,
 	HW_FENCE_CLIENT_ID_CTL4,
 	HW_FENCE_CLIENT_ID_CTL5,
-	HW_FENCE_CLIENT_ID_VAL0 = HW_FENCE_CLIENT_ID_CTL0 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
+	HW_FENCE_CLIENT_ID_VAL0,
 	HW_FENCE_CLIENT_ID_VAL1,
 	HW_FENCE_CLIENT_ID_VAL2,
 	HW_FENCE_CLIENT_ID_VAL3,
 	HW_FENCE_CLIENT_ID_VAL4,
 	HW_FENCE_CLIENT_ID_VAL5,
 	HW_FENCE_CLIENT_ID_VAL6,
-	HW_FENCE_CLIENT_ID_IPE = HW_FENCE_CLIENT_ID_VAL0 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
+	HW_FENCE_CLIENT_ID_IPE,
 	HW_FENCE_CLIENT_ID_VPU = HW_FENCE_CLIENT_ID_IPE + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_LSR0 = HW_FENCE_CLIENT_ID_VPU + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_DCP0 = HW_FENCE_CLIENT_ID_LSR0 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_GPU1 = HW_FENCE_CLIENT_ID_DCP0 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_DPU1 = HW_FENCE_CLIENT_ID_GPU1 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_TEST1 = HW_FENCE_CLIENT_ID_DPU1 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_TEST2 = HW_FENCE_CLIENT_ID_TEST1 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_TEST3 = HW_FENCE_CLIENT_ID_TEST2 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_TEST4 = HW_FENCE_CLIENT_ID_TEST3 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_NSP0 = HW_FENCE_CLIENT_ID_TEST4 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_NSP1 = HW_FENCE_CLIENT_ID_NSP0 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_NSP2 = HW_FENCE_CLIENT_ID_NSP1 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_NSP3 = HW_FENCE_CLIENT_ID_NSP2 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	/* txq only clients start from here */
-	HW_FENCE_CLIENT_ID_IPA = HW_FENCE_CLIENT_ID_NSP3 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_IFE0 = HW_FENCE_CLIENT_ID_IPA + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
+	HW_FENCE_CLIENT_ID_IFE0 = HW_FENCE_CLIENT_ID_VPU + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
 	HW_FENCE_CLIENT_ID_IFE1 = HW_FENCE_CLIENT_ID_IFE0 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
 	HW_FENCE_CLIENT_ID_IFE2 = HW_FENCE_CLIENT_ID_IFE1 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
 	HW_FENCE_CLIENT_ID_IFE3 = HW_FENCE_CLIENT_ID_IFE2 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
@@ -318,11 +224,7 @@ enum hw_fence_client_id {
 	HW_FENCE_CLIENT_ID_IFE5 = HW_FENCE_CLIENT_ID_IFE4 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
 	HW_FENCE_CLIENT_ID_IFE6 = HW_FENCE_CLIENT_ID_IFE5 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
 	HW_FENCE_CLIENT_ID_IFE7 = HW_FENCE_CLIENT_ID_IFE6 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_IFE8 = HW_FENCE_CLIENT_ID_IFE7 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_IFE9 = HW_FENCE_CLIENT_ID_IFE8 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_IFE10 = HW_FENCE_CLIENT_ID_IFE9 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_ID_IFE11 = HW_FENCE_CLIENT_ID_IFE10 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT,
-	HW_FENCE_CLIENT_MAX = HW_FENCE_CLIENT_ID_IFE11 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT
+	HW_FENCE_CLIENT_MAX = HW_FENCE_CLIENT_ID_IFE7 + MSM_HW_FENCE_MAX_SIGNAL_PER_CLIENT
 };
 
 #if IS_ENABLED(CONFIG_QTI_HW_FENCE)
@@ -621,22 +523,6 @@ int msm_hw_fence_register_error_cb(void *client_handle, msm_hw_fence_error_cb_t 
  */
 int msm_hw_fence_deregister_error_cb(void *client_handle);
 
-/**
- * msm_hw_fence_driver_doorbell_sim() - Simulate HW fence doorbell signaling.
- *
- * @db_mask: Bitmask of HW fence clients to be treated as signaled.
- *
- * This API is intended for simulation and test purposes only. It simulates
- * a doorbell event from the HW fence driver by processing the specified
- * client mask and dispatching the corresponding signaled callbacks.
- *
- * The function validates the HW fence driver state before processing and
- * does not interact with real hardware.
- *
- * Return: 0 on success or negative errno on failure
- */
-int msm_hw_fence_driver_doorbell_sim(u64 db_mask);
-
 #else
 static inline void *msm_hw_fence_register(enum hw_fence_client_id client_id,
 	struct msm_hw_fence_mem_addr *mem_descriptor)
@@ -712,11 +598,6 @@ static inline int msm_hw_fence_register_error_cb(void *client_handle, msm_hw_fen
 }
 
 static inline int msm_hw_fence_deregister_error_cb(void *client_handle)
-{
-	return -EINVAL;
-}
-
-static inline int msm_hw_fence_driver_doorbell_sim(u64 db_mask)
 {
 	return -EINVAL;
 }

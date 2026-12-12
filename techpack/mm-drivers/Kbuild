@@ -1,0 +1,9 @@
+subdir-ccflags-y += -I$(MM_ROOT)/msm_ext_display/include
+# SPDX-License-Identifier: GPL-2.0-only
+
+export MM_ROOT := $(srctree)/techpack/mm-drivers
+
+LINUXINCLUDE    += -I$(MM_ROOT)/msm_ext_display/include
+USERINCLUDE     += -I$(MM_ROOT)/msm_ext_display/include
+
+obj-m += msm_ext_display/

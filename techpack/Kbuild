@@ -1,4 +1,4 @@
 # SPDX-License-Identifier: GPL-2.0-only
-obj-y += audio/ bt/ dataipa/ datarmnet/ datarmnet-ext/ display/ dsp/ securemsm/ video/ wlan/
+obj-y += audio/ bt/ mm-drivers/ dataipa/ datarmnet/ datarmnet-ext/ display/ dsp/ securemsm/ video/ wlan/
 # Qualcomm's KGSL Kbuild builds msm_kgsl.ko whatever is asked, so the directory is gated here
 obj-$(CONFIG_QCOM_KGSL) += graphics/

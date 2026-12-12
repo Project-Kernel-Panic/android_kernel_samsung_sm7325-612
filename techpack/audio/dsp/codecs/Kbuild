@@ -1,3 +1,4 @@
+ccflags-y += -I$(srctree)/techpack/mm-drivers/msm_ext_display/include -I$(srctree)/techpack/audio -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/include/uapi -include $(srctree)/techpack/audio/config/lahainaautoconf.h
 # We can build either as part of a standalone Kernel build or as
 # an external module.  Determine which mechanism is being used
 ifeq ($(MODNAME), )
