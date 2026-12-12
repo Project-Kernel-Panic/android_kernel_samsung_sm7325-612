@@ -1,0 +1,17 @@
+config SENSORS_FINGERPRINT
+	tristate "Samsung fingerprint sensor"
+
+config FINGERPRINT_SECURE
+	bool "Secure fingerprint path"
+	default y
+	depends on SENSORS_FINGERPRINT
+
+config SENSORS_FINGERPRINT_QCOM
+	bool "Qualcomm fingerprint glue"
+	default y
+	depends on SENSORS_FINGERPRINT
+
+config SENSORS_ET7XX
+	bool "Egis ET7xx optical sensor"
+	default y
+	depends on SENSORS_FINGERPRINT

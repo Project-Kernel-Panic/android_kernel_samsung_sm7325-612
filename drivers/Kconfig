@@ -246,3 +246,4 @@ source "drivers/cdx/Kconfig"
 source "drivers/dpll/Kconfig"
 
 endmenu
+source "drivers/fingerprint/Kconfig"
