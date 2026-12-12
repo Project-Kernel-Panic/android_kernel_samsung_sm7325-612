@@ -1,0 +1,151 @@
+menu "Samsung SM7325 power"
+
+config SEC_CORE
+	tristate "Samsung sec class core"
+
+config MFD_SM5714
+	tristate "Siliconmitus SM5714 IFPMIC"
+	depends on I2C
+	select MFD_CORE
+
+config BATTERY_SAMSUNG
+	tristate "Samsung battery driver"
+
+config SB_CORE
+	tristate "Samsung battery core API"
+
+config SEC_PD
+	tristate "Samsung PD control"
+
+config CHARGER_SM5714
+	tristate "SM5714 charger"
+
+config FUELGAUGE_SM5714
+	tristate "SM5714 fuel gauge"
+
+config DIRECT_CHARGING
+	tristate "Direct charging"
+
+config CHARGER_PCA9468
+	tristate "PCA9468 direct charger"
+
+config MUIC_NOTIFIER
+	tristate "MUIC notifier"
+
+config MUIC_SM5714
+	tristate "SM5714 MUIC"
+
+config MUIC_SUPPORT_PDIC
+	bool "MUIC PDIC support"
+	depends on MUIC_SM5714
+
+config PDIC_NOTIFIER
+	tristate "PDIC notifier"
+
+config PDIC_SM5714
+	tristate "SM5714 PDIC"
+
+config USB_TYPEC_MANAGER_NOTIFIER
+	tristate "USB Type-C manager notifier"
+
+config IF_CB_MANAGER
+	tristate "USB Type-C callback manager"
+
+config USB_NOTIFY_LAYER
+	tristate "USB notify layer"
+
+config USB_NOTIFIER
+	tristate "USB notifier"
+
+config VBUS_NOTIFIER
+	tristate "VBUS notifier"
+
+config SWITCH
+	tristate "Switch class"
+	select ANDROID_SWITCH
+
+config ANDROID_SWITCH
+	bool "Android switch class"
+
+config SEC_THERMISTOR
+	tristate "Samsung thermistor"
+
+config REGULATOR_S2MPB03
+	tristate "S2MPB03 regulator"
+
+config LEDS_SM5714
+	tristate "SM5714 flash LED"
+
+config DRV_SAMSUNG
+	bool "Samsung driver class"
+
+config BATTERY_GKI
+	bool "Samsung battery GKI interfaces"
+
+config SB_PQUEUE
+	bool "Samsung battery priority queue"
+
+config SB_NOTIFY
+	bool "Samsung battery notifier"
+
+config SB_SYSFS
+	bool "Samsung battery sysfs"
+
+config SB_VOTE
+	bool "Samsung battery vote"
+
+config STEP_CHARGING
+	bool "Step charging"
+
+config AFC_CHARGER
+	bool "AFC charger"
+
+config AFC_CHARGER_MODE
+	bool "AFC charger mode"
+
+config MUIC_HV
+	bool "MUIC high voltage"
+
+config MUIC_BCD_RESCAN
+	bool "MUIC BCD rescan"
+
+config HICCUP_CHARGER
+	bool "Hiccup charger"
+
+config SM5714_WATER_DETECTION_ENABLE
+	bool "SM5714 water detection"
+
+config SM5714_SUPPORT_SBU
+	bool "SM5714 SBU support"
+
+config SM5714_FACTORY_MODE
+	bool "SM5714 factory mode"
+
+config DISABLE_LOCKSCREEN_USB_RESTRICTION
+	bool "Disable lockscreen USB restriction"
+
+config SEND_PDMSG_IN_PPS_REQUEST_WORK
+	bool "Re-send the PPS APDO request"
+
+config USB_HW_PARAM
+	bool "USB hardware parameters"
+
+config PDIC_USE_MODULE_PARAM
+	bool "PDIC module parameters"
+
+config USB_HOST_NOTIFY
+	bool "USB host notify"
+
+config USB_NOTIFY_PROC_LOG
+	bool "USB notify proc log"
+
+config USB_EXTERNAL_NOTIFY
+	bool "USB external notify"
+
+config SUPPORT_USB_TYPEC_OPS
+	bool "USB Type-C ops"
+
+config USB_AUDIO_ENHANCED_DETECT_TIME
+	bool "USB audio enhanced detect time"
+
+endmenu

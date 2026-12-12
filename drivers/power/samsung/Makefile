@@ -1,0 +1,69 @@
+ccflags-y += -I$(src)/battery/common -I$(src)/battery/charger/sm5714_charger \
+	-I$(src)/battery/fuelgauge/sm5714_fuelgauge
+
+obj-$(CONFIG_SEC_CORE) += sec_core.o
+
+obj-$(CONFIG_SB_CORE) += sb-core.o
+sb-core-y := battery/core/sb_core.o battery/core/sb_pqueue.o battery/core/sb_notify.o \
+	battery/core/sb_sysfs.o battery/core/sb_vote.o
+
+obj-$(CONFIG_MUIC_NOTIFIER) += common_muic.o
+common_muic-y := muic/common/muic-core.o muic/common/muic_notifier.o muic/common/muic_param.o
+
+obj-$(CONFIG_MFD_SM5714) += mfd_sm5714.o
+mfd_sm5714-y := mfd/sm/sm5714/sm5714_core.o mfd/sm/sm5714/sm5714-irq.o
+
+obj-$(CONFIG_FUELGAUGE_SM5714) += sm5714_fuelgauge.o
+sm5714_fuelgauge-y := battery/fuelgauge/sm5714_fuelgauge/sm5714_fuelgauge.o
+
+obj-$(CONFIG_CHARGER_SM5714) += sm5714-charger.o
+sm5714-charger-y := battery/charger/sm5714_charger/sm5714_charger.o \
+	battery/charger/sm5714_charger/sm5714_charger_oper.o
+
+obj-$(CONFIG_SEC_PD) += battery/common/sec_pd.o
+
+obj-$(CONFIG_MUIC_SM5714) += muic_sm5714.o
+muic_sm5714-y := muic/sm/sm5714/sm5714-muic.o muic/sm/sm5714/sm5714-muic-afc.o
+muic_sm5714-$(CONFIG_MUIC_SUPPORT_PDIC) += muic/sm/sm5714/sm5714-muic-pdic.o
+
+obj-$(CONFIG_BATTERY_SAMSUNG) += sec-battery.o
+sec-battery-y := battery/common/sec_charging_modprobe.o battery/common/sec_battery.o \
+	battery/common/sec_battery_vote.o battery/common/sec_battery_thermal.o \
+	battery/common/sec_battery_sysfs.o battery/common/sec_battery_dt.o \
+	battery/common/sec_battery_ttf.o battery/common/sec_adc.o battery/common/sec_cisd.o \
+	battery/common/sb_full_soc.o battery/common/sec_step_charging.o \
+	battery/common/sb_oneui_attrs.o
+
+obj-$(CONFIG_SWITCH) += switch/switch_class.o
+obj-$(CONFIG_VBUS_NOTIFIER) += vbus_notifier/vbus_notifier.o
+
+obj-$(CONFIG_PDIC_NOTIFIER) += pdic_notifier_module.o
+pdic_notifier_module-y := usb/typec/common/pdic_notifier.o usb/typec/common/pdic_sysfs.o \
+	usb/typec/common/pdic_core.o usb/typec/common/pdic_misc.o usb/typec/common/pdic_param.o
+
+obj-$(CONFIG_USB_TYPEC_MANAGER_NOTIFIER) += usb_typec_manager.o
+usb_typec_manager-y := usb/typec/manager/usb_typec_manager_notifier.o \
+	usb/typec/manager/usb_typec_manager_hwparam.o
+
+obj-$(CONFIG_IF_CB_MANAGER) += usb/typec/manager/if_cb_manager.o
+
+obj-$(CONFIG_PDIC_SM5714) += pdic_sm5714.o
+pdic_sm5714-y := usb/typec/sm/sm5714/sm5714_typec.o usb/typec/sm/sm5714/sm5714_policy.o \
+	usb/typec/sm/sm5714/sm5714_pd.o
+
+obj-$(CONFIG_USB_NOTIFY_LAYER) += usb_notify_layer.o
+usb_notify_layer-y := usb/notify/usb_notify.o usb/notify/usb_notify_sysfs.o \
+	usb/notify/dock_notify.o usb/notify/host_notify_class.o \
+	usb/notify/external_notify.o usb/notify/usblog_proc_notify.o
+
+obj-$(CONFIG_USB_NOTIFIER) += usb/notify/usb_notifier.o
+
+obj-$(CONFIG_DIRECT_CHARGING) += sec-direct-charger.o
+sec-direct-charger-y := battery/common/sb_pass_through.o battery/common/sec_direct_charger.o
+
+obj-$(CONFIG_CHARGER_PCA9468) += battery/charger/pca9468_charger/pca9468_charger.o
+
+obj-$(CONFIG_REGULATOR_S2MPB03) += regulator/s2mpb03/s2mpb03.o
+obj-$(CONFIG_LEDS_SM5714) += leds54/leds-sm5714-fled.o
+obj-$(CONFIG_SEC_THERMISTOR) += sec_thermistor/sec_thermistor.o
+obj-$(CONFIG_DRV_SAMSUNG) += glue/sm7325_usb_glue.o
