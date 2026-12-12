@@ -413,4 +413,11 @@ config ARCH_ZYNQMP
 	help
 	  This enables support for Xilinx ZynqMP Family
 
+config SEC_SM7325_5_4_COMPAT
+	bool "Samsung SM7325 vendor compatibility"
+	depends on ARCH_YUPIK
+	help
+	  Support the interfaces expected by Samsung SM7325 vendor
+	  userspace built for the msm-5.4 kernel.
+
 endmenu # "Platform selection"
