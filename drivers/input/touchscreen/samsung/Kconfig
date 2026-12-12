@@ -1,0 +1,28 @@
+menu "Samsung touchscreen and input"
+
+config SEC_INPUT
+	tristate "Samsung sec input framework"
+
+config SEC_DEBUG_TSP_LOG
+	tristate "Samsung TSP log"
+
+config INPUT_TOUCHSCREEN_TCLMV2
+	tristate "Touch low-power mode v2"
+
+config TOUCHSCREEN_DUMP_MODE
+	tristate "Touch dump mode"
+
+config INPUT_SEC_NOTIFIER
+	tristate "Samsung input notifier"
+
+config INPUT_SEC_SECURE_TOUCH
+	tristate "Samsung secure touch"
+
+config TOUCHSCREEN_STM
+	tristate "STMicroelectronics FTS5 touchscreen"
+	depends on I2C
+
+config SAMSUNG_PRODUCT_SHIP
+	bool "Samsung product ship build"
+
+endmenu
