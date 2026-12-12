@@ -13,6 +13,7 @@
 #include "pm7325.dtsi"
 #include "pm8350c.dtsi"
 #include "pmr735a.dtsi"
+#include "sm7325-samsung-power.dtsi"
 
 / {
 	qcom,msm-id = <475 0x10000>, <515 0x10000>;
