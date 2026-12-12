@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config SND_EVENT
+	tristate
+
+config SND_SOC_LAHAINA
+	tristate "Qualcomm Lahaina ASoC machine driver"
+
+config AUDIO_QGKI
+	bool "msm-5.4 QGKI audio interfaces"
+
+config MSM_QDSP6_PDR
+	tristate
+config MSM_QDSP6_SSR
+	tristate
+config MSM_QDSP6_NOTIFIER
+	tristate
+config MSM_QDSP6_APRV2_RPMSG
+	tristate
+config MSM_ADSP_LOADER
+	tristate

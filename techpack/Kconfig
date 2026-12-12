@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 menu "Qualcomm techpack drivers"
 
+source "techpack/audio/Kconfig"
 source "techpack/bt/Kconfig"
 source "techpack/dataipa/Kconfig"
 source "techpack/datarmnet/Kconfig"
