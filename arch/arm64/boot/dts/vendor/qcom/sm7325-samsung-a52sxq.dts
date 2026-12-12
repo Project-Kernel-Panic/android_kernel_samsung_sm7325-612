@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Samsung Galaxy A52s 5G (SM-A528B/N, a52sxq)
+ */
+
+/dts-v1/;
+
+#include "sm7325-samsung-common.dtsi"
+
+/ {
+	model = "Samsung Galaxy A52s 5G";
+	compatible = "samsung,a52sxq", "qcom,sm7325", "qcom,yupik";
+};
+
+/* the phone's ADSP image is larger than the reference board's */
+&pil_adsp_mem {
+	reg = <0x0 0x84700000 0x0 0x4800000>;
+};
+
+&removed_mem {
+	reg = <0x0 0xc0000000 0x0 0x6a00000>;
+};
+
+&sdhc_2 {
+	cd-gpios = <&tlmm 91 GPIO_ACTIVE_LOW>;
+};
+
+&qseecom_mem {
+	size = <0x0 0x1c00000>;
+};
