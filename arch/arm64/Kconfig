@@ -433,6 +433,7 @@ config UNWIND_TABLES
 	bool
 
 source "arch/arm64/Kconfig.platforms"
+source "arch/arm64/Kconfig.projects"
 
 menu "Kernel Features"
 

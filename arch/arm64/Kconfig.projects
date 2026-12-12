@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+choice
+	prompt "Samsung SM7325 board"
+	depends on ARCH_YUPIK
+
+config SEC_SM7325_GENERIC
+	bool "Common platform only"
+
+config SEC_A52SXQ_PROJECT
+	bool "Galaxy A52s 5G"
+
+config SEC_A73XQ_PROJECT
+	bool "Galaxy A73 5G"
+
+config SEC_M52XQ_PROJECT
+	bool "Galaxy M52 5G"
+
+endchoice
