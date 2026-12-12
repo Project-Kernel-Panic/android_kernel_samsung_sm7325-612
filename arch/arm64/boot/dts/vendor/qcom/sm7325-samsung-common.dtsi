@@ -7,7 +7,6 @@
 #include <dt-bindings/input/input.h>
 #include <dt-bindings/clock/qcom,gcc-sc7280.h>
 #include "yupik.dtsi"
-#include "yupik-audio.dtsi"
 #include "yupik-ion.dtsi"
 #include "pmk8350.dtsi"
 #include "pm7325.dtsi"
@@ -20,6 +19,10 @@
 	qcom,board-id = <0 0>;
 
 	aliases {
+		/* SoundWire masters are supplied by the board audio description. */
+		/delete-property/ swr0;
+		/delete-property/ swr1;
+		/delete-property/ swr2;
 		serial0 = &qupv3_se7_4uart;
 		ufshc1 = &ufshc_mem;
 	};
@@ -201,4 +204,12 @@
 	vdd-io-supply = <&L6C>;
 	qcom,vdd-io-voltage-level = <0x1b7740 0x2d2a80>;
 	qcom,vdd-io-current-level = <0x0 0x55f0>;
+};
+
+&{/soc/efuse@786020} {
+	/* ADSP firmware variant cell, missing from the imported yupik base */
+	adsp_variant: adsp_variant@2 {
+		reg = <0x2 0x1>;
+		bits = <2 4>;
+	};
 };
