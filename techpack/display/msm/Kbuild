@@ -130,7 +130,7 @@ CDEFINES += -DMULTI_IF_NAME=\"$(CHIP_NAME)\"
 endif
 
 ######### CONFIG_DRM_MSM ########
-obj-m += msm_drm.o
+obj-$(MSM_DRM_BUILD) += msm_drm.o
 
 msm_drm-$(CONFIG_HDCP_QSEECOM) := ../hdcp/msm_hdcp.o \
 				  dp/dp_hdcp2p2.o \
@@ -284,7 +284,7 @@ msm_drm-$(CONFIG_DSI_PARSER) += dsi/dsi_parser.o
 
 msm_drm-$(CONFIG_THERMAL_OF) += msm_cooling_device.o
 
-msm_drm-$(CONFIG_DRM_MSM) += msm_atomic.o \
+msm_drm-y += msm_atomic.o \
 			     msm_fb.o \
 			     msm_drv.o \
 			     msm_gem.o \

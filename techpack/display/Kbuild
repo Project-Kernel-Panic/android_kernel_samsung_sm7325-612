@@ -2,7 +2,7 @@
 LINUXINCLUDE := $(SOCINCLUDE) $(LINUXINCLUDE)
 
 # In-tree build for the SM7325 Samsung boards
-export CONFIG_DRM_MSM=m
+export MSM_DRM_BUILD := $(CONFIG_MSM_DRM)
 export CONFIG_DISPLAY_SAMSUNG=y
 
 export DISPLAY_ROOT := $(srctree)/techpack/display
@@ -13,4 +13,4 @@ LINUXINCLUDE    += \
 		   -I$(DISPLAY_ROOT)/../recipe-sysroot/usr/include/
 USERINCLUDE     += -I$(DISPLAY_ROOT)/include/uapi/display
 
-obj-$(CONFIG_DRM_MSM) += msm/
+obj-$(MSM_DRM_BUILD) += msm/
