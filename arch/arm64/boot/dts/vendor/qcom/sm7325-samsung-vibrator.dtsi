@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: GPL-2.0
+
+&{/} {
+	dc_vibrator {
+		compatible = "samsung,dc_vibrator";
+		dc_vib,gpio_en = <&tlmm 62 0>;
+		dc_vib,motor_type = "COINDC";
+		status = "okay";
+	};
+};

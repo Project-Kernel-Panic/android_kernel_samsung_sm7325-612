@@ -6,9 +6,13 @@
 /dts-v1/;
 
 #include "sm7325-samsung-common.dtsi"
+#include "sm7325-samsung-pinctrl.dtsi"
 #include "sm7325-samsung-touch.dtsi"
 #include "sm7325-samsung-display.dtsi"
 #include "sm7325-samsung-audio.dtsi"
+#include "sm7325-samsung-vibrator.dtsi"
+#include "sm7325-samsung-nfc.dtsi"
+#include "sm7325-samsung-fingerprint.dtsi"
 
 / {
 	model = "Samsung Galaxy A52s 5G";

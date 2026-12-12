@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Samsung NFC controller and fixed PVDD supply. */
+
+&nfc_firm_gpio {
+	mux {
+		pins = "gpio40";
+		function = "gpio";
+	};
+	config {
+		pins = "gpio40";
+		drive-strength = <6>;
+		bias-disable;
+		output-low;
+	};
+};
+
+&nfc_ven_gpio {
+	mux {
+		pins = "gpio38";
+		function = "gpio";
+	};
+	config {
+		pins = "gpio38";
+		drive-strength = <6>;
+		bias-disable;
+		output-high;
+	};
+};
+
+&nfc_irq_gpio {
+	mux {
+		pins = "gpio41";
+		function = "gpio";
+	};
+	config {
+		pins = "gpio41";
+		drive-strength = <6>;
+		bias-pull-down;
+		input-enable;
+	};
+};
+
+&nfc_clk_req_gpio {
+	mux {
+		pins = "gpio39";
+		function = "gpio";
+	};
+	config {
+		pins = "gpio39";
+		drive-strength = <6>;
+		bias-pull-down;
+		input-enable;
+	};
+};
+
+&ldo_gpio1 {
+	mux {
+		pins = "gpio42";
+		function = "gpio";
+	};
+	config {
+		pins = "gpio42";
+		bias-disable;
+		output-high;
+	};
+};
+
+/* ------------------------------------------------------------------ PVDD */
+&{/} {
+	samsung_mobile_device {
+		compatible = "simple-bus";
+
+		sm7325_nfc_pvdd: fixed_regulator@1 {
+			compatible = "regulator-fixed";
+			regulator-name = "fixed_regulator1";
+			gpio = <&tlmm 42 0>;
+			enable-active-high;
+			pinctrl-names = "default";
+			pinctrl-0 = <&ldo_gpio1>;
+		};
+	};
+};
+
+/* ------------------------------------------------------------------ controller */
+&qupv3_se9_spi {
+	status = "disabled";
+};
+
+&qupv3_se9_i2c {
+	status = "okay";
+
+	sec-nfc@27 {
+		compatible = "sec-nfc";
+		reg = <0x27>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <41 0>;
+		sec-nfc,irq-gpio = <&tlmm 41 0>;
+		sec-nfc,ven-gpio = <&tlmm 38 0>;
+		sec-nfc,firm-gpio = <&tlmm 40 0>;
+		sec-nfc,clk_req-gpio = <&tlmm 39 0>;
+		sec-nfc,clk_req_wake;
+		sec-nfc,ldo_control;
+		nfc_pvdd-supply = <&sm7325_nfc_pvdd>;
+		sec-nfc,bootloader_ver = <6>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&nfc_clk_req_gpio &nfc_irq_gpio &nfc_ven_gpio &nfc_firm_gpio>;
+	};
+};

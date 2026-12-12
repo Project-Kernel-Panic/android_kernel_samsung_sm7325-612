@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Board pin groups used by the NFC, fingerprint and vibrator nodes of the
+ * Samsung Galaxy A52s 5G. Values come from the phone's stock device tree.
+ */
+
+&tlmm {
+	ldo_gpio1: ldo_gpio1 {
+
+		mux {
+			pins = "gpio42";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio42";
+			output-high;
+			bias-disable;
+		};
+	};
+	nfc_firm_gpio: nfc_firm_gpio {
+
+		mux {
+			pins = "gpio40";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio40";
+			drive-strength = <0x6>;
+			output-low;
+			bias-disable;
+		};
+	};
+	nfc_ven_gpio: nfc_ven_gpio {
+
+		mux {
+			pins = "gpio38";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio38";
+			drive-strength = <0x6>;
+			output-high;
+			bias-disable;
+		};
+	};
+	nfc_irq_gpio: nfc_irq_gpio {
+
+		mux {
+			pins = "gpio41";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio41";
+			drive-strength = <0x6>;
+			input-enable;
+			bias-pull-down;
+		};
+	};
+	nfc_clk_req_gpio: nfc_clk_req_gpio {
+
+		mux {
+			pins = "gpio39";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio39";
+			drive-strength = <0x6>;
+			input-enable;
+			bias-pull-down;
+		};
+	};
+	et7xx_rst: et7xx_rst {
+
+		mux {
+			pins = "gpio35";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio35";
+			drive-strength = <0x2>;
+			output-low;
+			bias-pull-down;
+		};
+	};
+};
