@@ -14,6 +14,10 @@
 #include "pmr735a.dtsi"
 #include "sm7325-samsung-power.dtsi"
 
+#include "sm7325-samsung-pinctrl.dtsi"
+#include "sm7325-samsung-nfc.dtsi"
+#include "sm7325-samsung-vibrator.dtsi"
+
 / {
 	qcom,msm-id = <475 0x10000>, <515 0x10000>;
 	qcom,board-id = <0 0>;

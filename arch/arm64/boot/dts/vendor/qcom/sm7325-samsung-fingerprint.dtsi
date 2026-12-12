@@ -81,3 +81,20 @@
 		etspi-rb = "547,-1,-1,FFFFFF";
 	};
 };
+
+&tlmm {
+	et7xx_rst: et7xx_rst {
+
+		mux {
+			pins = "gpio35";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio35";
+			drive-strength = <0x2>;
+			output-low;
+			bias-pull-down;
+		};
+	};
+};
