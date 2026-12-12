@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config MSM_DRM
+	tristate "msm_drm display driver"
+
+config HDCP_QSEECOM
+	bool "HDCP manager interface of msm_drm"
+	depends on MSM_DRM
