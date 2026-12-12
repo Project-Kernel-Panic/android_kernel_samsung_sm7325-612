@@ -1,0 +1,22 @@
+config SAMSUNG_NFC
+	tristate "Samsung NFC"
+
+config SEC_NFC
+	bool "Samsung S3NRN4V NFC"
+	default y
+	depends on SAMSUNG_NFC
+
+config SEC_NFC_LOGGER
+	bool "NFC logger"
+	default y
+	depends on SAMSUNG_NFC
+
+config SEC_NFC_DUPLICATED_IRQ_WQ_QC
+	bool "Deduplicate the NFC IRQ workqueue"
+	default y
+	depends on SAMSUNG_NFC
+
+config SEC_NFC_WAKELOCK_METHOD
+	int "NFC wakelock method"
+	default 0
+	depends on SAMSUNG_NFC
