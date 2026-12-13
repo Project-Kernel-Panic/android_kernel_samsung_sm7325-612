@@ -3507,6 +3507,4 @@ define_sm7325_kernel(
     dtb = "vendor/qcom/sm7325-samsung-a52sxq.dtb",
     dtbo_overlay = "vendor/qcom/sm7325-samsung-a52sxq-overlay.dtbo",
     effective_dtb = "vendor/qcom/sm7325-samsung-a52sxq-effective.dtb",
-    extra_kernel_modules = [
-    ],
 )

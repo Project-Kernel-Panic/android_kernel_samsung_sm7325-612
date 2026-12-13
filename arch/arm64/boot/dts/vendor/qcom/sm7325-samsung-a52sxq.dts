@@ -56,3 +56,12 @@
 &wpss_pas {
 	firmware-name = "wpss.mdt";
 };
+
+/*
+ * Override sm7325-samsung-common.dtsi to release TLMM GPIO 32/33 for Linux-managed
+ * QUPv3 SE8 I2C (a80000.i2c -> usbpd-sm5714@33), verified against official stock
+ * A528NKSS7GYI1 effective DT, while preserving 48..51 and 56..59 reservations.
+ */
+&tlmm {
+	qcom,gpios-reserved = <48 49 50 51 56 57 58 59>;
+};
