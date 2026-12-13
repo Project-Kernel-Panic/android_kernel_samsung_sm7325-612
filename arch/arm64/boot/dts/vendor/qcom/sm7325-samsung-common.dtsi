@@ -169,6 +169,9 @@
 };
 
 &ufshc_mem {
+	/* the 5.4 userspace uses raw (standard) fscrypt/dm-default-key keys */
+	/delete-property/ qcom,ice-use-hwkm;
+
 	vdd-hba-supply = <&gcc_ufs_phy_gdsc>;
 	vdd-hba-fixed-regulator;
 
