@@ -39,6 +39,13 @@
 	memory-region = <&pil_video_mem>;
 };
 
+&pm8350c_l12 {
+	regulator-min-microvolt = <1800000>;
+	regulator-max-microvolt = <1800000>;
+	qcom,init-voltage = <1800000>;
+	regulator-always-on;
+};
+
 &removed_mem {
 	reg = <0x0 0xc0000000 0x0 0x6a00000>;
 };
