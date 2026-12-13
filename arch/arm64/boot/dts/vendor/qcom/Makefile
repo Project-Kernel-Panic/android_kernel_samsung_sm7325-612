@@ -7,4 +7,6 @@ DTC_INCLUDE += $(srctree)/techpack/audio/include
 DTC_INCLUDE += $(srctree)/techpack/camera
 
 DTC_FLAGS_sm7325-samsung-a52sxq := -@
-dtb-$(CONFIG_ARCH_YUPIK) += sm7325-samsung-a52sxq.dtb
+DTC_FLAGS_sm7325-samsung-a52sxq-overlay := -p 65536
+sm7325-samsung-a52sxq-effective-dtbs := sm7325-samsung-a52sxq.dtb sm7325-samsung-a52sxq-overlay.dtbo
+dtb-$(CONFIG_ARCH_YUPIK) += sm7325-samsung-a52sxq.dtb sm7325-samsung-a52sxq-overlay.dtbo sm7325-samsung-a52sxq-effective.dtb

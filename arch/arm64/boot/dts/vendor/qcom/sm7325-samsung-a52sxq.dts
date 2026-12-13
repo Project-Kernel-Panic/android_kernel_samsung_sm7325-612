@@ -50,13 +50,6 @@
 	reg = <0x0 0xc0000000 0x0 0x6a00000>;
 };
 
-&sdhc_2 {
-	cd-gpios = <&tlmm 91 GPIO_ACTIVE_LOW>;
-};
-
-&qseecom_mem {
-	size = <0x0 0x1c00000>;
-};
 
 /* The phone loads the WPSS from /vendor/firmware/wpss.mdt (bind-mounted per
  * bootloader revision), not qca6750/wpss.mdt as the yupik base assumes. */

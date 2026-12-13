@@ -3506,6 +3506,7 @@ define_sm7325_kernel(
     defconfig_fragments = ["arch/arm64/configs/vendor/a52sxq.config"],
     dtb = "vendor/qcom/sm7325-samsung-a52sxq.dtb",
     dtbo_overlay = "vendor/qcom/sm7325-samsung-a52sxq-overlay.dtbo",
+    effective_dtb = "vendor/qcom/sm7325-samsung-a52sxq-effective.dtb",
     extra_kernel_modules = [
     ],
 )
