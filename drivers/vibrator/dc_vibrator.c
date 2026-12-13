@@ -121,6 +121,10 @@ static struct dc_vib_pdata *dc_vib_get_dt(struct device *dev)
 	}
 
 	pdata->gpio_en = of_get_named_gpio(node, "dc_vib,gpio_en", 0);
+	if (pdata->gpio_en == -EPROBE_DEFER) {
+		pr_info("%s: gpio provider not ready, deferring\n", __func__);
+		return ERR_PTR(-EPROBE_DEFER);
+	}
 	if (gpio_is_valid(pdata->gpio_en)) {
 		ret = gpio_request(pdata->gpio_en, "mot_ldo_en");
 		if (ret) {
@@ -171,8 +175,8 @@ static int dc_vib_probe(struct platform_device *pdev)
 #if defined(CONFIG_OF)
 		pdata = dc_vib_get_dt(&pdev->dev);
 		if (IS_ERR(pdata)) {
-			pr_err("there is no device tree!\n");
-			ret = -ENODEV;
+			ret = PTR_ERR(pdata);
+			pr_err("failed to parse device tree: %d\n", ret);
 			goto err_pdata;
 		}
 #else
