@@ -76,10 +76,16 @@ static int ufshcd_qti_crypto_keyslot_program(struct blk_crypto_profile *profile,
 	}
 
 	ufshcd_hold(hba);
-	err = qcom_ice_program_key_hwkm(host->ice,
-					QCOM_ICE_CRYPTO_ALG_AES_XTS,
-					ice_key_size, key,
-					cfg.data_unit_size, slot);
+	if (key->crypto_cfg.key_type == BLK_CRYPTO_KEY_TYPE_HW_WRAPPED)
+		err = qcom_ice_program_key_hwkm(host->ice,
+						QCOM_ICE_CRYPTO_ALG_AES_XTS,
+						ice_key_size, key,
+						cfg.data_unit_size, slot);
+	else
+		err = qcom_ice_program_key(host->ice,
+					   QCOM_ICE_CRYPTO_ALG_AES_XTS,
+					   QCOM_ICE_CRYPTO_KEY_SIZE_256,
+					   key->raw, cfg.data_unit_size, slot);
 	if (err)
 		pr_err("%s: error programming key, err = %d, slot = %d\n",
 		       __func__, err, slot);
@@ -164,6 +170,7 @@ ufshcd_find_blk_crypto_mode(union ufs_crypto_cap_entry cap)
  */
 int ufshcd_qti_hba_init_crypto_capabilities(struct ufs_hba *hba)
 {
+	struct ufs_qcom_host *host = ufshcd_get_variant(hba);
 	int cap_idx;
 	int err = 0;
 	enum blk_crypto_mode_num blk_mode_num;
@@ -202,7 +209,10 @@ int ufshcd_qti_hba_init_crypto_capabilities(struct ufs_hba *hba)
 	hba->crypto_profile.ll_ops = ufshcd_qti_crypto_ops;
 	/* UFS only supports 8 bytes for any DUN */
 	hba->crypto_profile.max_dun_bytes_supported = 8;
-	hba->crypto_profile.key_types_supported = BLK_CRYPTO_KEY_TYPE_HW_WRAPPED;
+	if (host->ice && qcom_ice_hwkm_supported(host->ice))
+		hba->crypto_profile.key_types_supported = BLK_CRYPTO_KEY_TYPE_HW_WRAPPED;
+	else
+		hba->crypto_profile.key_types_supported = BLK_CRYPTO_KEY_TYPE_STANDARD;
 	hba->crypto_profile.dev = hba->dev;
 
 	/*
