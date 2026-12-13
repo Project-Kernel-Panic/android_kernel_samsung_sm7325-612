@@ -49,21 +49,27 @@ extern "C" {
  *                                  Implementation may be platform and
  *                                  base-format specific.
  */
+#ifndef DRM_FORMAT_MOD_QCOM_DX
 #define DRM_FORMAT_MOD_QCOM_DX	fourcc_mod_code(QCOM, 0x2)
+#endif
 
 /**
  * @DRM_FORMAT_MOD_QCOM_TIGHT:      Refers to a tightly packed variant of the
  *                                  base variant. Implementation may be
  *                                  platform and base-format specific.
  */
+#ifndef DRM_FORMAT_MOD_QCOM_TIGHT
 #define DRM_FORMAT_MOD_QCOM_TIGHT	fourcc_mod_code(QCOM, 0x4)
+#endif
 
 /**
  * @DRM_FORMAT_MOD_QCOM_TILE:       Refers to a tile variant of the base format.
  *                                  Implementation may be platform and
  *                                  base-format specific.
  */
+#ifndef DRM_FORMAT_MOD_QCOM_TILE
 #define DRM_FORMAT_MOD_QCOM_TILE	fourcc_mod_code(QCOM, 0x8)
+#endif
 
 /**
  * @DRM_FORMAT_MOD_QCOM_ALPHA_SWAP:	Refers to a pixel format for which
