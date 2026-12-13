@@ -76,3 +76,10 @@ config ICNSS_EMULATION
 	  emulation hardware.
 	  These changes are needed for WLAN drivers to support and meet the
 	  requirement of emulation hardware.
+
+config SEC_SS_CNSS_FEATURE_SYSFS
+	bool "Samsung /sys/wifi macloader interface"
+	depends on ICNSS2
+	help
+	  Enable the Samsung /sys/wifi/{mac_addr,ant,pm,...} interface that the
+	  closed vendor macloader and Wi-Fi HAL depend on.
