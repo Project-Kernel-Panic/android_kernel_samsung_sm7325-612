@@ -134,13 +134,16 @@
 
 	sde_dsi: qcom,dsi-display-primary {
 		vddio-supply = <&L8C>;
+		panel_vddi-supply = <&pm8350c_l8>;
+		panel_vci-supply = <&pm8350c_l13>;
 		qcom,panel-te-source = <0x00>;
 		qcom,platform-te-gpio = <&tlmm 0x50 0x0>;
 		pinctrl-1 = <&panel_yd01_reset_suspend &panel_yd01_te_suspend &panel_yd01_ubcon_suspend &panel_yd01_esd_1_suspend>;
 		pinctrl-0 = <&panel_yd01_reset_active &panel_yd01_te_active &panel_yd01_ubcon_active &panel_yd01_esd_1_active>;
 		pinctrl-names = "panel_active", "panel_suspend";
-		clock-names = "mux_byte_clk0", "mux_pixel_clk0", "cphy_byte_clk0", "cphy_pixel_clk0", "src_byte_clk0", "src_pixel_clk0", "shadow_byte_clk0", "shadow_pixel_clk0", "shadow_cphybyte_clk0", "shadow_cphypixel_clk0", "mdp_core_clk";
-		clocks = <&mdss_dsi_phy0 0x6>, <&mdss_dsi_phy0 0x9>, <&mdss_dsi_phy0 0x12>, <&mdss_dsi_phy0 0x15>, <&mdss_dsi_phy0 0x3>, <&mdss_dsi_phy0 0x8>, <&mdss_dsi_phy0 0xd>, <&mdss_dsi_phy0 0x11>, <&mdss_dsi_phy0 0x16>, <&mdss_dsi_phy0 0x19>, <&dispcc DISP_CC_MDSS_MDP_CLK>;
+		clock-names = "pll_byte_clk0", "pll_dsi_clk0", "mdp_core_clk";
+		clocks = <&mdss_dsi_phy0 0>, <&mdss_dsi_phy0 1>,
+			 <&dispcc DISP_CC_MDSS_MDP_CLK>;
 		qcom,dsi-default-panel = <&ss_dsi_panel_S6E3FC3_AMS646YD01_LO_FHD>;
 		qcom,mdp = <&mdss_mdp>;
 		qcom,dsi-phy = <&mdss_dsi_phy0>;

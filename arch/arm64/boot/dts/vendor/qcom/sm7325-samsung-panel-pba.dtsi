@@ -9,7 +9,7 @@
 
 &mdss_mdp {
 	ss_dsi_panel_PBA_BOOTING_FHD: ss_dsi_panel_PBA_BOOTING_FHD {
-		qcom,dsi-select-clocks = "mux_byte_clk0", "mux_pixel_clk0";
+		qcom,dsi-select-clocks = "pll_byte_clk0", "pll_dsi_clk0";
 		qcom,platform-reset-gpio = <&tlmm 0x2c 0x0>;
 		qcom,dsi-phy-num = <0x00>;
 		qcom,dsi-ctrl-num = <0x00>;

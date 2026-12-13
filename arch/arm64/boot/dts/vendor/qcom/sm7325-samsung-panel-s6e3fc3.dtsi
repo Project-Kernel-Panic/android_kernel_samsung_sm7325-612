@@ -27,7 +27,7 @@
 
 &mdss_mdp {
 	ss_dsi_panel_S6E3FC3_AMS646YD01_LO_FHD: ss_dsi_panel_S6E3FC3_AMS646YD01_LO_FHD {
-		qcom,dsi-select-clocks = "mux_byte_clk0", "mux_pixel_clk0";
+		qcom,dsi-select-clocks = "pll_byte_clk0", "pll_dsi_clk0";
 		samsung,esd-irq-gpio1 = <&tlmm 0x3 0x0>;
 		samsung,ub-con-det = <&tlmm 0x2f 0x0>;
 		qcom,platform-te-gpio = <&tlmm 0x50 0x0>;

@@ -10,3 +10,17 @@
 #include "sm7325-samsung-display-board.dtsi"
 #include "sm7325-samsung-panel-s6e3fc3.dtsi"
 #include "sm7325-samsung-panel-pba.dtsi"
+
+&mdss_mdp {
+	connectors = <&smmu_sde_unsec &smmu_sde_sec &sde_wb &sde_dsi &sde_rscc>;
+};
+
+/* Panel rails: PM8350C L8 (1.8 V VDDI) and L13 (3.0 V VCI), named as the
+ * Samsung panel power entries expect them (stock overlay fragments 66/67). */
+&pm8350c_l8 {
+	regulator-name = "panel_vddi";
+};
+
+&pm8350c_l13 {
+	regulator-name = "panel_vci";
+};
