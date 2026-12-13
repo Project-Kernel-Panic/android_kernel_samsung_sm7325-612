@@ -57,3 +57,9 @@
 &qseecom_mem {
 	size = <0x0 0x1c00000>;
 };
+
+/* The phone loads the WPSS from /vendor/firmware/wpss.mdt (bind-mounted per
+ * bootloader revision), not qca6750/wpss.mdt as the yupik base assumes. */
+&wpss_pas {
+	firmware-name = "wpss.mdt";
+};
