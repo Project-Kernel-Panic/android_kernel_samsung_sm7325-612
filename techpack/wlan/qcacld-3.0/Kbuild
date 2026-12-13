@@ -3489,6 +3489,11 @@ ccflags-y += $(INCS)
 
 ccflags-y += -include $(WLAN_ROOT)/configs/default_config.h
 
+# Samsung: /sys/wifi driver status via icnss2 (CONFIG_WLAN_SAMSUNG_FEATURE=y)
+ifeq ($(CONFIG_WLAN_SAMSUNG_FEATURE),y)
+ccflags-y += -DCONFIG_SEC
+endif
+
 # CFG80211_MLO_KEY_OPERATION_SUPPORT
 # Used to indicate the Linux Kernel contains support for ML key operation
 # support.

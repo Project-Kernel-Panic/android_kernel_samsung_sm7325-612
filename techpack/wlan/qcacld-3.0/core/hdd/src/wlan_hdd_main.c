@@ -86,6 +86,9 @@
 #include <linux/ctype.h>
 #include <linux/compat.h>
 #include <linux/ethtool.h>
+#ifdef CONFIG_SEC
+#include "icnss2.h"
+#endif
 #include <linux/suspend.h>
 
 #ifdef WLAN_FEATURE_DP_BUS_BANDWIDTH
@@ -5350,6 +5353,23 @@ hdd_init_max_chipset_log_size_enable_cfg(struct hdd_context *hdd_ctx)
 }
 #endif
 
+#ifdef CONFIG_SEC
+/*
+ * Samsung: publish the driver state in /sys/wifi/qcwlanstate (kept by
+ * icnss2). The vendor Wi-Fi HAL polls this to know the driver is up.
+ */
+static void hdd_sec_sysfs_update_driver_status(struct hdd_context *hdd_ctx,
+					       int32_t status)
+{
+	cnss_sysfs_update_driver_status(status, NULL, NULL);
+}
+#else
+static inline void
+hdd_sec_sysfs_update_driver_status(struct hdd_context *hdd_ctx, int32_t status)
+{
+}
+#endif
+
 int hdd_wlan_start_modules(struct hdd_context *hdd_ctx, bool reinit)
 {
 	int ret = 0;
@@ -5620,6 +5640,7 @@ int hdd_wlan_start_modules(struct hdd_context *hdd_ctx, bool reinit)
 	}
 
 	hdd_ctx->driver_status = DRIVER_MODULES_ENABLED;
+	hdd_sec_sysfs_update_driver_status(hdd_ctx, DRIVER_MODULES_ENABLED);
 	hdd_nofl_debug("Wlan transitioned (now ENABLED)");
 
 	ucfg_ipa_reg_is_driver_unloading_cb(hdd_ctx->pdev,
@@ -5692,6 +5713,7 @@ cds_txrx_free:
 close:
 	dispatcher_disable();
 	hdd_ctx->driver_status = DRIVER_MODULES_CLOSED;
+	hdd_sec_sysfs_update_driver_status(hdd_ctx, DRIVER_MODULES_CLOSED);
 	hdd_info("Wlan transition aborted (now CLOSED)");
 
 	cds_close(hdd_ctx->psoc);
@@ -18874,6 +18896,7 @@ int hdd_wlan_stop_modules(struct hdd_context *hdd_ctx, bool ftm_mode)
 	hdd_ctx->imps_enabled = false;
 	hdd_ctx->is_dual_mac_cfg_updated = false;
 	hdd_ctx->driver_status = DRIVER_MODULES_CLOSED;
+	hdd_sec_sysfs_update_driver_status(hdd_ctx, DRIVER_MODULES_CLOSED);
 	hdd_ctx->is_fw_dbg_log_levels_configured = false;
 	wlan_hdd_deinit_port_id_info(hdd_ctx);
 	hdd_unregister_get_port_status_notifier(hdd_ctx);
