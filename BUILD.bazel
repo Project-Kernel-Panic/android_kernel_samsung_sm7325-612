@@ -40,6 +40,7 @@ load(
     "get_gki_protected_modules_list",
     "get_kunit_modules_list",
 )
+load(":sm7325.bzl", "define_sm7325_kernel")
 
 package(
     default_visibility = [
@@ -3499,3 +3500,12 @@ pkg_zip(
 exports_files([
     "Makefile",
 ])
+
+define_sm7325_kernel(
+    name = "a52sxq",
+    defconfig_fragments = ["arch/arm64/configs/vendor/a52sxq.config"],
+    dtb = "vendor/qcom/sm7325-samsung-a52sxq.dtb",
+    dtbo_overlay = "vendor/qcom/sm7325-samsung-a52sxq-overlay.dtbo",
+    extra_kernel_modules = [
+    ],
+)
