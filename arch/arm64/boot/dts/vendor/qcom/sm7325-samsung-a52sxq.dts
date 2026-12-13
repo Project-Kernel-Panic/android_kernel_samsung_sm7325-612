@@ -21,6 +21,24 @@
 	reg = <0x0 0x84700000 0x0 0x4800000>;
 };
 
+/* Both reference-board carveouts lie inside Samsung's ADSP image. */
+&pil_cvp_mem {
+	status = "disabled";
+};
+
+/delete-node/ &video_mem;
+
+&reserved_memory {
+	pil_video_mem: cvp@8b200000 {
+		reg = <0x0 0x8b200000 0x0 0x500000>;
+		no-map;
+	};
+};
+
+&msm_vidc {
+	memory-region = <&pil_video_mem>;
+};
+
 &removed_mem {
 	reg = <0x0 0xc0000000 0x0 0x6a00000>;
 };
