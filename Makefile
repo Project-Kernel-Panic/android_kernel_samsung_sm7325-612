@@ -1200,6 +1200,9 @@ ifeq ($(KBUILD_EXTMOD),)
 endif
 	$(Q)$(MAKE) $(hdr-inst)=$(hdr-prefix)include/uapi
 	$(Q)$(MAKE) $(hdr-inst)=$(hdr-prefix)arch/$(SRCARCH)/include/uapi
+	$(Q)for d in $(patsubst $(srctree)/%,%,$(wildcard $(srctree)/techpack/*/include/uapi $(srctree)/techpack/dataipa/drivers/platform/msm/include/uapi)); do \
+		HDR_UNIFDEF_FLAGS=-DCONFIG_SEC_SM7325_5_4_COMPAT $(MAKE) $(hdr-inst)=$$d NO_REMOVE=1; \
+	done
 
 ifeq ($(KBUILD_EXTMOD),)
 

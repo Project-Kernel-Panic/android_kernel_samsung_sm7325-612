@@ -69,8 +69,10 @@ quiet_cmd_remove = REMOVE  $(unwanted)
       cmd_remove = rm -f $(unwanted)
 
 __headers: $(all-headers)
+ifeq ($(NO_REMOVE),)
 ifneq ($(unwanted),)
 	$(call cmd,remove)
+endif
 endif
 	@:
 
