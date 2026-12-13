@@ -497,6 +497,9 @@ int qcom_ice_evict_key(struct qcom_ice *ice, int slot)
 {
 	int hwkm_slot = slot;
 
+	if (!ice->use_hwkm)
+		return qcom_scm_ice_invalidate_key(slot);
+
 #if IS_ENABLED(CONFIG_QTI_HW_KEY_MANAGER_V1)
 	return qcom_hwkm_invalidate_key(slot);
 #endif
