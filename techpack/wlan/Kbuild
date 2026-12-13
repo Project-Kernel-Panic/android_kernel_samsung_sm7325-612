@@ -3,13 +3,15 @@ unexport ANDROID_BUILD_TOP
 unexport LINUX_BUILD_TOP
 
 # Qualcomm's wlan-platform and qcacld-3.0 Kbuilds take their roots, the chip profile and its overrides from here
-export WLAN_PLATFORM_ROOT := $(srctree)/techpack/wlan/platform
-export WLAN_ROOT := $(srctree)/techpack/wlan/qcacld-3.0
+WLAN_SRCTREE := $(or $(shell realpath -s --relative-to=. $(srctree) 2>/dev/null),$(srctree))
+
+export WLAN_PLATFORM_ROOT := $(WLAN_SRCTREE)/techpack/wlan/platform
+export WLAN_ROOT := $(WLAN_SRCTREE)/techpack/wlan/qcacld-3.0
 export WLAN_COMMON_ROOT := cmn
 export WLAN_COMMON_INC := $(WLAN_ROOT)/cmn
-export WLAN_FW_API := $(srctree)/techpack/wlan/fw-api
+export WLAN_FW_API := $(WLAN_SRCTREE)/techpack/wlan/fw-api
 export WLAN_PLATFORM_INC := $(WLAN_PLATFORM_ROOT)/inc
-export DATA_IPA_INC := $(srctree)/techpack/dataipa/drivers/platform/msm/include
+export DATA_IPA_INC := $(WLAN_SRCTREE)/techpack/dataipa/drivers/platform/msm/include
 export DATA_IPA_UAPI_INC := $(DATA_IPA_INC)/uapi
 
 # wlan.ko and /dev/wlan are the names the Wi-Fi HAL loads and switches the driver by
