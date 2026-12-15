@@ -1530,7 +1530,12 @@ int ss_wrapper_read_from_file(struct samsung_display_driver_data *vdd)
 
 	LCD_INFO(vdd, "Loading Panel Data File name : [%s]\n", firmware_path);
 
-	ret = request_firmware(&f_image, firmware_path, &vdd->lcd_dev->dev);
+	if (!strcmp(vdd->panel_name, "ss_dsi_panel_S6E3FC3_AMS646YD01_LO_FHD"))
+		ret = request_firmware_direct(&f_image, firmware_path,
+					      &vdd->lcd_dev->dev);
+	else
+		ret = request_firmware(&f_image, firmware_path,
+				       &vdd->lcd_dev->dev);
 	if (ret < 0) {
 		LCD_INFO(vdd, "Skip panel data firmware Loading\n");
 		goto err;
