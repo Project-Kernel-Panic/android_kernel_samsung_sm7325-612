@@ -1216,6 +1216,23 @@ static int apr_probe(struct platform_device *pdev)
 	struct property *prop = NULL;
 	phandle rproc_phandle = 0;
 	int size = 0;
+	const char *subsys = NULL;
+
+	/*
+	 * apr_adsp registers a PDR client whose notifier tables are initialized
+	 * by the qcom,adsp-notify provider.  If this probe wins the race against
+	 * that provider (common on cold boot), audio_notifier_register() fails
+	 * with -EINVAL and the client is freed, leaving no PDR client to report
+	 * the later ADSP up event.  Defer before touching globals or starting
+	 * TAL/SND setup; the provider has no dependency on APR.
+	 */
+	if (IS_ENABLED(CONFIG_MSM_QDSP6_NOTIFIER) &&
+	    !of_property_read_string(pdev->dev.of_node, "qcom,subsys-name", &subsys) &&
+	    !strcmp(subsys, "apr_adsp") && !audio_notifier_probe_status()) {
+		dev_info_ratelimited(&pdev->dev,
+				     "audio notifier not ready, deferring apr_adsp probe\n");
+		return -EPROBE_DEFER;
+	}
 
 	init_waitqueue_head(&modem_wait);
 
