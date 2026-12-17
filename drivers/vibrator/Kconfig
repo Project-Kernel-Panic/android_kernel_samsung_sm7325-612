@@ -1,0 +1,11 @@
+config SEC_VIBRATOR
+	tristate "Samsung vibrator framework"
+
+config SEC_VIB_NOTIFIER
+	bool "Vibrator notifier"
+	default y
+	depends on SEC_VIBRATOR
+
+config DC_VIBRATOR
+	tristate "Samsung DC motor vibrator"
+	depends on SEC_VIBRATOR

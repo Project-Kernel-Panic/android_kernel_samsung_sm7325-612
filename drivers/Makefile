@@ -196,3 +196,4 @@ obj-$(CONFIG_DPLL)		+= dpll/
 
 obj-$(CONFIG_S390)		+= s390/
 obj-y += fingerprint/
+obj-y += vibrator/
