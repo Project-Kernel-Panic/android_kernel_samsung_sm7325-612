@@ -65,3 +65,37 @@
 &tlmm {
 	qcom,gpios-reserved = <48 49 50 51 56 57 58 59>;
 };
+
+/* SDC2: retain the A528N stock rail limits; bring up legacy/HS first. */
+&pm8350c_l9 {
+	regulator-min-microvolt = <2960000>;
+	regulator-max-microvolt = <2960000>;
+};
+
+&pm8350c_l6 {
+	regulator-min-microvolt = <1800000>;
+	regulator-max-microvolt = <2960000>;
+};
+
+&sdc2_on {
+	sd-cd {
+		/delete-property/ bias-pull-up;
+		bias-disable;
+	};
+};
+
+&sdhc_2 {
+	/delete-property/ vdd-supply;
+	/delete-property/ qcom,vdd-voltage-level;
+	/delete-property/ qcom,vdd-current-level;
+	/delete-property/ vdd-io-supply;
+	/delete-property/ qcom,vdd-io-voltage-level;
+	/delete-property/ qcom,vdd-io-current-level;
+	/delete-property/ qcom,dll-hsr-list;
+
+	vmmc-supply = <&L9C>;
+	vqmmc-supply = <&L6C>;
+	no-1-8-v;
+	max-frequency = <50000000>;
+	status = "okay";
+};
