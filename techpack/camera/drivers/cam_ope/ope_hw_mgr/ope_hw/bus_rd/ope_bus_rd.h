@@ -135,4 +135,3 @@ struct ope_bus_rd {
 	struct completion reset_complete;
 };
 #endif /* OPE_BUS_RD_H */
-

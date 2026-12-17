@@ -223,4 +223,3 @@ int cam_lrme_hw_init_module(void);
 void cam_lrme_hw_exit_module(void);
 
 #endif /* _CAM_LRME_HW_INTF_H_ */
-

@@ -91,7 +91,7 @@ static int cam_mem_util_map_cpu_va(struct dma_buf *dmabuf,
 		return rc;
 	}
 
-	addr = dma_buf_vmap(dmabuf);
+	addr = cam_dma_buf_vmap(dmabuf);
 	if (!addr) {
 		CAM_ERR(CAM_MEM, "kernel map fail");
 		*vaddr = 0;
@@ -119,7 +119,7 @@ static int cam_mem_util_unmap_cpu_va(struct dma_buf *dmabuf,
 		return -EINVAL;
 	}
 
-	dma_buf_vunmap(dmabuf, (void *)vaddr);
+	cam_dma_buf_vunmap(dmabuf, (void *)vaddr);
 
 	/*
 	 * dma_buf_begin_cpu_access() and
@@ -150,7 +150,7 @@ static int cam_mem_mgr_create_debug_fs(void)
 	/* Store parent inode for cleanup in caller */
 	tbl.dentry = dbgfileptr;
 
-	dbgfileptr = debugfs_create_bool("alloc_profile_enable", 0644,
+	debugfs_create_bool("alloc_profile_enable", 0644,
 		tbl.dentry, &tbl.alloc_profile_enable);
 	if (IS_ERR(dbgfileptr)) {
 		if (PTR_ERR(dbgfileptr) == -ENODEV)
@@ -218,10 +218,10 @@ static int32_t cam_mem_get_slot(void)
 	mutex_lock(&tbl.m_lock);
 	idx = find_first_zero_bit(tbl.bitmap, tbl.bits);
 	if (idx >= CAM_MEM_BUFQ_MAX || idx <= 0) {
-	
+
 	CAM_ERR(CAM_MEM,
 			"Dumping tbl info idx = %d",idx);
-	
+
 	for (idx = 0; idx < CAM_MEM_BUFQ_MAX; idx++)
 	{
 		CAM_INFO(CAM_MEM,
@@ -232,7 +232,7 @@ static int32_t cam_mem_get_slot(void)
 		tbl.bufq[idx].len,
 		tbl.bufq[idx].active);
 	}
-	
+
 		mutex_unlock(&tbl.m_lock);
 		return -ENOMEM;
 	}
@@ -242,7 +242,7 @@ static int32_t cam_mem_get_slot(void)
 	ktime_get_real_ts64(&(tbl.bufq[idx].timestamp));
 	mutex_init(&tbl.bufq[idx].q_lock);
 	mutex_unlock(&tbl.m_lock);
-	
+
 	CAM_INFO(CAM_MEM,
 		"Ion buf at idx = %d  fd = %d, imported %d, dma_buf %pK len = %d is_active = %d",
 		idx, tbl.bufq[idx].fd,
@@ -340,7 +340,7 @@ int cam_mem_get_cpu_buf(int32_t buf_handle, uintptr_t *vaddr_ptr, size_t *len)
 		return -EINVAL;
 
 	idx = CAM_MEM_MGR_GET_HDL_IDX(buf_handle);
-	
+
 	if (idx >= CAM_MEM_BUFQ_MAX || idx <= 0)
 		return -EINVAL;
 
@@ -413,7 +413,7 @@ int cam_mem_mgr_cache_ops(struct cam_mem_cache_ops_cmd *cmd)
 		goto end;
 	}
 
-	if (dmabuf_flag & ION_FLAG_CACHED) {
+	if (1) { /* 6.12: see port612.py */
 		switch (cmd->mem_cache_ops) {
 		case CAM_MEM_CLEAN_CACHE:
 			cache_dir = DMA_TO_DEVICE;
@@ -1275,7 +1275,7 @@ int cam_mem_mgr_release(struct cam_mem_mgr_release_cmd *cmd)
 	}
 
 	CAM_DBG(CAM_MEM, "Releasing hdl = %x, idx = %d", cmd->buf_handle, idx);
-	
+
 	if (kref_put(&tbl.bufq[idx].krefcount, cam_mem_util_unmap))
 		CAM_DBG(CAM_MEM,
 			"Called unmap from here, buf_handle: %u, idx: %d",

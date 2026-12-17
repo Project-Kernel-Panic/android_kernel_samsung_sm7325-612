@@ -331,5 +331,3 @@ int cam_custom_hw_sub_mod_process_cmd(void *hw_priv, uint32_t cmd_type,
 
 	return rc;
 }
-
-

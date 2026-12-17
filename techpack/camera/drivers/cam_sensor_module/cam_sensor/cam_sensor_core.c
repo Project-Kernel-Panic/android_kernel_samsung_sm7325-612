@@ -93,9 +93,9 @@ int32_t cam_check_stream_on(
 #if defined(CONFIG_SEC_A73XQ_PROJECT)
 		case SENSOR_ID_HI1336:
 #endif
-		case SENSOR_ID_S5KGW3:	
+		case SENSOR_ID_S5KGW3:
 			ret = 1;
- 			break;
+			break;
 		default:
 			ret =0;
 			break;
@@ -128,7 +128,7 @@ int cam_sensor_apply_adaptive_mipi_settings(struct cam_sensor_ctrl_t *s_ctrl)
 #if defined(CONFIG_CAMERA_FRS_DRAM_TEST)
 		}
 #endif
- 	}
+	}
 
 	if (cam_check_stream_on(s_ctrl)
 		&& s_ctrl->mipi_clock_index_new != INVALID_MIPI_INDEX
@@ -136,7 +136,7 @@ int cam_sensor_apply_adaptive_mipi_settings(struct cam_sensor_ctrl_t *s_ctrl)
 		CAM_DBG(CAM_SENSOR, "[CAM_DBG] Write MIPI setting before Stream On setting. mipi_index : %d",
 			s_ctrl->mipi_clock_index_new);
 
- 		cur_mipi_sensor_mode = &(s_ctrl->mipi_info[0]);
+		cur_mipi_sensor_mode = &(s_ctrl->mipi_info[0]);
 		memset(&mipi_i2c_list, 0, sizeof(mipi_i2c_list));
 
 		memcpy(&mipi_i2c_list.i2c_settings,
@@ -191,7 +191,7 @@ int cam_sensor_wait_stream_on(
 	uint32_t frame_cnt = 0;
 
     CAM_ERR(CAM_SENSOR, "cam_sensor_wait_stream_on");
-	
+
 	do {
 		rc = cam_sensor_read_frame_count(s_ctrl, &frame_cnt);
 		if (rc < 0)
@@ -450,9 +450,9 @@ int cam_sensor_apply_gc5035_wait_settings(
 	{
 		return rc;
 	}
-	
+
 	CAM_DBG(CAM_SENSOR, "[GC5035_DBG] write wait register settings START");
-	
+
 	if(type == 1)
 	{
 		CAM_DBG(CAM_SENSOR, "[GC5035_DBG] Write wait_on setting");
@@ -465,17 +465,17 @@ int cam_sensor_apply_gc5035_wait_settings(
 			memcpy(reg_waiton.reg_setting, &i2c_wait_on_reg_array, sizeof(struct cam_sensor_i2c_reg_array) * size);
 			CAM_DBG(CAM_SENSOR, "[GC5035_DBG] fll size = %d", size);
 		}
-		
+
 		rc = camera_io_dev_write(&s_ctrl->io_master_info, &reg_waiton);
-		
+
 		if (rc < 0)
 			CAM_ERR(CAM_SENSOR, "[GC5035_DBG] Failed to write Wait_on settings %d", rc);
-		
+
 		if (reg_waiton.reg_setting) {
 			kfree(reg_waiton.reg_setting);
 			reg_waiton.reg_setting = NULL;
 		}
-		
+
 	}
 	else if(type == 0)
 	{
@@ -489,20 +489,20 @@ int cam_sensor_apply_gc5035_wait_settings(
 			memcpy(reg_waitoff.reg_setting, &i2c_wait_off_reg_array, sizeof(struct cam_sensor_i2c_reg_array) * size);
 			CAM_DBG(CAM_SENSOR, "[GC5035_DBG] fll size = %d", size);
 		}
-		
+
 		rc = camera_io_dev_write(&s_ctrl->io_master_info, &reg_waitoff);
-		
+
 		if (rc < 0)
 			CAM_ERR(CAM_SENSOR, "[GC5035_DBG] Failed to write Wait_off settings %d", rc);
-		
+
 		if (reg_waitoff.reg_setting) {
 			kfree(reg_waitoff.reg_setting);
 			reg_waitoff.reg_setting = NULL;
 		}
 	}
-	
+
 	CAM_DBG(CAM_SENSOR, "[GC5035_DBG] write wait register settings END");
-	
+
 	return rc;
 }
 #endif
@@ -1349,9 +1349,9 @@ int cam_sensor_match_id(struct cam_sensor_ctrl_t *s_ctrl)
 #if defined(CONFIG_SEC_A52SXQ_PROJECT) || defined(CONFIG_SEC_M52XQ_PROJECT) || defined(CONFIG_SEC_A73XQ_PROJECT)
            if(slave_info->sensor_id == 0x0616){
 		usleep_range(500,600);
-		
+
 	}
-#endif		
+#endif
 
 	rc = camera_io_dev_read(
 		&(s_ctrl->io_master_info),
@@ -1756,30 +1756,30 @@ int32_t cam_sensor_driver_cmd(struct cam_sensor_ctrl_t *s_ctrl,
 
 #if defined(CONFIG_SEC_A73XQ_PROJECT)
 			if (s_ctrl->soc_info.index == 0) { // check Rear HM6
-			
+
 				sensor_id = s_ctrl->sensordata->slave_info.sensor_id;
 				expected_version_id = s_ctrl->sensordata->slave_info.version_id;
-			
+
 				rc = camera_io_dev_read(
 					&(s_ctrl->io_master_info),
 					0x0002, &version_id,
 					CAMERA_SENSOR_I2C_TYPE_WORD,
 					CAMERA_SENSOR_I2C_TYPE_WORD);
-			
+
 				version_id>>=8; //Shift 8 bits to get two characters only.
-			
+
 				if (rc < 0) {
 					CAM_ERR(CAM_SENSOR, "Read version id fail %d", rc);
 				} else {
 					CAM_ERR(CAM_SENSOR,
 						"Read version id = 0x%x,Expected_version_id = 0x%x", version_id, expected_version_id);
-			
+
 						if (version_id == expected_version_id && version_id == 0XA0)
 							CAM_ERR(CAM_SENSOR, "Found HM6 EVT0 Sample");
 						else if (version_id == expected_version_id && version_id == 0XB0)
 							CAM_ERR(CAM_SENSOR, "Found HM6 EVT1 Sample");
 						else if (version_id == expected_version_id && version_id == 0XB1)
-							CAM_ERR(CAM_SENSOR, "Found HM6 EVT1 OTP -Sample");						
+							CAM_ERR(CAM_SENSOR, "Found HM6 EVT1 OTP -Sample");
 						else {
 							CAM_ERR(CAM_SENSOR, "Not matched");
 							rc = -EINVAL;
@@ -2601,7 +2601,7 @@ int cam_sensor_power_up(struct cam_sensor_ctrl_t *s_ctrl)
 #endif
 		return rc;
 	}
-	
+
 #if defined(CONFIG_CAMERA_MCLK_DELAY)
     usleep_range(11000, 12000); //Add delay for MCLK - I2C TIMING SPEC OUT issue
     CAM_INFO(CAM_SENSOR, "MCLK delay added");
@@ -2757,7 +2757,7 @@ int cam_sensor_power_down(struct cam_sensor_ctrl_t *s_ctrl)
 		CAM_ERR(CAM_SENSOR, "failed: power_info %pK", power_info);
 		return -EINVAL;
 	}
-	
+
 // Add 200us delay to meet the power off specification iT3 (End of MIPI transfer to MCLK disable and I2C shutdown)
 #if defined(CONFIG_SEC_M52XQ_PROJECT) || defined(CONFIG_SEC_GTS7FEWIFI_PROJECT) || defined(CONFIG_SEC_A52SXQ_PROJECT) || defined(CONFIG_SEC_A73XQ_PROJECT) || defined(CONFIG_SEC_XCOVERPRO2_PROJECT)
     msleep(2);
@@ -2855,7 +2855,7 @@ int cam_sensor_apply_settings(struct cam_sensor_ctrl_t *s_ctrl,
 					return rc;
 				}
 			}
-			
+
 #if 1
 			cam_sensor_post_apply_settings(s_ctrl, opcode);
 #endif

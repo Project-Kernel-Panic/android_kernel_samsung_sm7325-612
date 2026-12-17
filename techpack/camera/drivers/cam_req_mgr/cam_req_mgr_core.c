@@ -1726,7 +1726,7 @@ static int __cam_req_mgr_process_req(struct cam_req_mgr_core_link *link,
 		return -EPERM;
 	}
 	spin_unlock_bh(&link->link_state_spin_lock);
-	
+
 
 	mutex_lock(&session->lock);
 	/*

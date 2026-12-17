@@ -149,4 +149,3 @@ int cam_top_tpg_disable_soc_resources(struct cam_hw_soc_info *soc_info)
 
 	return rc;
 }
-

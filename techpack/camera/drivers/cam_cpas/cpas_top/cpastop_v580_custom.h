@@ -1147,4 +1147,3 @@ static struct cam_camnoc_info cam580_custom_camnoc_info = {
 };
 
 #endif /* _CPASTOP_V580_CUSTOM_H_ */
-

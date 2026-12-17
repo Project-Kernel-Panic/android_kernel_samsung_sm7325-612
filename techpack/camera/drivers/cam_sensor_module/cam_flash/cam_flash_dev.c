@@ -358,14 +358,14 @@ static long cam_flash_subdev_do_ioctl(struct v4l2_subdev *sd,
 }
 #endif
 
-static int32_t cam_flash_i2c_driver_remove(struct i2c_client *client)
+static void cam_flash_i2c_driver_remove(struct i2c_client *client)
 {
-	int32_t rc = 0;
+	int32_t rc __maybe_unused = 0;
 	struct cam_flash_ctrl *fctrl = i2c_get_clientdata(client);
 	/* Handle I2C Devices */
 	if (!fctrl) {
 		CAM_ERR(CAM_FLASH, "Flash device is NULL");
-		return -EINVAL;
+		return;
 	}
 
 	CAM_INFO(CAM_FLASH, "i2c driver remove invoked");
@@ -373,7 +373,7 @@ static int32_t cam_flash_i2c_driver_remove(struct i2c_client *client)
 	kfree(fctrl->i2c_data.per_frame);
 	fctrl->i2c_data.per_frame = NULL;
 	kfree(fctrl);
-	return rc;
+	return;
 }
 
 static struct v4l2_subdev_core_ops cam_flash_subdev_core_ops = {
@@ -594,10 +594,10 @@ const static struct component_ops cam_flash_component_ops = {
 	.unbind = cam_flash_component_unbind,
 };
 
-static int cam_flash_platform_remove(struct platform_device *pdev)
+static void cam_flash_platform_remove(struct platform_device *pdev)
 {
 	component_del(&pdev->dev, &cam_flash_component_ops);
-	return 0;
+	return;
 }
 
 static int32_t cam_flash_platform_probe(struct platform_device *pdev)
@@ -612,9 +612,10 @@ static int32_t cam_flash_platform_probe(struct platform_device *pdev)
 	return rc;
 }
 
-static int32_t cam_flash_i2c_driver_probe(struct i2c_client *client,
-	const struct i2c_device_id *id)
+static int32_t cam_flash_i2c_driver_probe(struct i2c_client *client)
 {
+	const struct i2c_device_id *id __maybe_unused = i2c_client_get_device_id(client);
+
 	int32_t rc = 0, i = 0;
 	struct cam_flash_ctrl *fctrl;
 	struct cam_hw_soc_info *soc_info = NULL;

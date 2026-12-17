@@ -9,7 +9,7 @@
 #include <linux/highmem.h>
 #include <linux/types.h>
 
-#include <mm/slab.h>
+#include <linux/slab.h>
 
 #include <media/v4l2-fh.h>
 #include <media/v4l2-device.h>
@@ -670,7 +670,7 @@ EXPORT_SYMBOL(cam_subdev_notify_message);
 
 
 static int cam_req_mgr_ordered_list_cmp(void *priv,
-	struct list_head *head_1, struct list_head *head_2)
+	const struct list_head *head_1, const struct list_head *head_2)
 {
 	struct cam_subdev *entry_1 =
 		list_entry(head_1, struct cam_subdev, list);
@@ -821,7 +821,7 @@ static int cam_req_mgr_component_master_bind(struct device *dev)
 		CAM_ERR(CAM_CRM, "core device setup failed");
 		goto req_mgr_core_fail;
 	}
-	
+
 	INIT_LIST_HEAD(&cam_req_mgr_ordered_sd_list);
 	g_dev.state = true;
 
@@ -835,7 +835,7 @@ static int cam_req_mgr_component_master_bind(struct device *dev)
 				"Failed to create kmem_cache for crm_timer");
 		else
 			CAM_DBG(CAM_CRM, "Name : %s",
-				g_cam_req_mgr_timer_cachep->name);
+				"crm_timer");
 	}
 
 	CAM_INFO(CAM_CRM, "All probes done, binding slave components");
@@ -896,10 +896,10 @@ static const struct component_master_ops cam_req_mgr_component_master_ops = {
 	.unbind = cam_req_mgr_component_master_unbind,
 };
 
-static int cam_req_mgr_remove(struct platform_device *pdev)
+static void cam_req_mgr_remove(struct platform_device *pdev)
 {
 	component_master_del(&pdev->dev, &cam_req_mgr_component_master_ops);
-	return 0;
+	return;
 }
 
 static int cam_req_mgr_probe(struct platform_device *pdev)

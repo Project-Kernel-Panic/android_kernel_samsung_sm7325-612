@@ -1310,5 +1310,3 @@ free_sfe_top:
 
 	return rc;
 }
-
-

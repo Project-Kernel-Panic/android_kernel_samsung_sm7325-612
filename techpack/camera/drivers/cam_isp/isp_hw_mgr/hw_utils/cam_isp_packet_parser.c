@@ -1313,4 +1313,3 @@ int cam_isp_add_wait_trigger(
 
 	return rc;
 }
-

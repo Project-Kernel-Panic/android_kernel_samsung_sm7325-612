@@ -433,6 +433,56 @@ static bool __cam_res_mgr_find_if_gpio_is_shared(uint gpio)
 }
 
 
+
+/* a52sxq 6.12: free only GPIOs this driver requested successfully (see port612.py) */
+#include <linux/moduleparam.h>
+#define A52_GPIO_TRACK_MAX 96
+int cam_a52_gpio_request_one(unsigned int gpio, unsigned long flags, const char *label);
+void cam_a52_gpio_free(unsigned int gpio);
+static DEFINE_MUTEX(a52_gpio_lock);
+static unsigned int a52_gpio_req[A52_GPIO_TRACK_MAX];
+static int a52_gpio_nreq;
+static unsigned int a52_gpio_free_skipped;
+module_param_named(a52_gpio_free_skipped, a52_gpio_free_skipped, uint, 0444);
+module_param_named(a52_gpio_held, a52_gpio_nreq, int, 0444);
+
+int cam_a52_gpio_request_one(unsigned int gpio, unsigned long flags, const char *label)
+{
+	int rc = gpio_request_one(gpio, flags, label);
+
+	if (rc)
+		return rc;
+	mutex_lock(&a52_gpio_lock);
+	if (a52_gpio_nreq < A52_GPIO_TRACK_MAX)
+		a52_gpio_req[a52_gpio_nreq++] = gpio;
+	else
+		pr_warn_once("a52sxq-camera: gpio track table full, gpio %u stays requested\n", gpio);
+	mutex_unlock(&a52_gpio_lock);
+	return 0;
+}
+
+void cam_a52_gpio_free(unsigned int gpio)
+{
+	bool found = false;
+	int i;
+
+	mutex_lock(&a52_gpio_lock);
+	for (i = 0; i < a52_gpio_nreq; i++) {
+		if (a52_gpio_req[i] == gpio) {
+			a52_gpio_req[i] = a52_gpio_req[--a52_gpio_nreq];
+			found = true;
+			break;
+		}
+	}
+	if (!found)
+		a52_gpio_free_skipped++;
+	mutex_unlock(&a52_gpio_lock);
+	if (found)
+		(gpio_free)(gpio);	/* parenthesised: the edit below replaces the plain call text */
+	else
+		pr_info_once("a52sxq-camera: gpio %u not requested by the camera driver (request failed or freed twice): not freed\n", gpio);
+}
+
 int cam_res_mgr_gpio_request(struct device *dev, uint gpio,
 		unsigned long flags, const char *label)
 {
@@ -460,7 +510,7 @@ int cam_res_mgr_gpio_request(struct device *dev, uint gpio,
 	 */
 	if (!gpio_found) {
 		CAM_DBG(CAM_RES, "gpio: %u not found in gpio_res list", gpio);
-		rc = gpio_request_one(gpio, flags, label);
+		rc = cam_a52_gpio_request_one(gpio, flags, label);
 		if (rc) {
 			CAM_ERR(CAM_RES, "gpio %d:%s request fails rc = %d",
 				gpio, label, rc);
@@ -575,6 +625,7 @@ static void cam_res_mgr_gpio_free(struct device *dev, uint gpio)
 {
 	bool                   gpio_found = false;
 	bool                   need_free = true;
+	bool                   a52_last_user = false;
 	int                    dev_num = 0;
 	struct cam_gpio_res   *gpio_res = NULL;
 	bool                   is_shared_gpio = false;
@@ -610,6 +661,7 @@ static void cam_res_mgr_gpio_free(struct device *dev, uint gpio)
 		 * gpio.
 		 */
 		if (dev_num == 1) {
+			a52_last_user = true;
 			dev_res = list_first_entry(&gpio_res->dev_list,
 				struct cam_dev_res, list);
 			list_del_init(&dev_res->list);
@@ -638,8 +690,10 @@ static void cam_res_mgr_gpio_free(struct device *dev, uint gpio)
 				pctrl_idx, false);
 		}
 
+		if (a52_last_user) /* a52sxq: last user of a shared line leaves it low (VANA LDO off) */
+			gpio_set_value_cansleep(gpio, 0);
 		CAM_DBG(CAM_RES, "freeing gpio: %u", gpio);
-		gpio_free(gpio);
+		cam_a52_gpio_free(gpio);
 	}
 
 	mutex_unlock(&cam_res->gpio_res_lock);
@@ -751,6 +805,39 @@ static int cam_res_mgr_shared_pinctrl_init(
 	return 0;
 }
 
+/*
+ * a52sxq 6.12: shared GPIOs by phandle (drivers612/camera/port612.py, "TLMM 11 as a real shared
+ * GPIO"). TLMM 11 enables the one VANA LDO of the rear wide sensor (CAM_VANA0) and the OIS MCU
+ * (MCU_VANA). 5.4 never shared it: the driver reads "sharedgpios", the DT had "shared-gpios" with a
+ * 5.4 global GPIO number. Without sharing, the second request fails with -EBUSY and whichever
+ * device powers down first drops VANA under the other. Taking the line from
+ * "a52,shared-gpios = <&tlmm 11 0>" turns on Qualcomm's shared path below (one request, refcounted
+ * set_value, freed by the last user). Anything unparsable keeps the old unshared behaviour.
+ */
+#include <linux/of_gpio.h>
+static int cam_a52_parse_shared_gpios(struct device_node *np, struct cam_res_mgr_dt *dt)
+{
+	int i, n, gpio;
+
+	dt->num_shared_gpio = 0;
+	n = of_count_phandle_with_args(np, "a52,shared-gpios", "#gpio-cells");
+	if (n <= 0 || n >= MAX_SHARED_GPIO_SIZE) {
+		CAM_ERR(CAM_RES, "a52,shared-gpios: bad count %d, shared gpios off", n);
+		return -ENODEV;
+	}
+	for (i = 0; i < n; i++) {
+		gpio = of_get_named_gpio(np, "a52,shared-gpios", i);
+		if (gpio < 0) {
+			CAM_ERR(CAM_RES, "a52,shared-gpios[%d]: rc %d, shared gpios off", i, gpio);
+			return -ENODEV;
+		}
+		dt->shared_gpio[i] = gpio;
+		CAM_INFO(CAM_RES, "shared gpio[%d] = %d", i, gpio);
+	}
+	dt->num_shared_gpio = n;
+	return 0;
+}
+
 static int cam_res_mgr_parse_dt_shared_gpio(
 	struct device *dev)
 {
@@ -759,6 +846,8 @@ static int cam_res_mgr_parse_dt_shared_gpio(
 	struct cam_res_mgr_dt *dt = &cam_res->dt;
 
 	of_node = dev->of_node;
+	if (of_property_present(of_node, "a52,shared-gpios"))
+		return cam_a52_parse_shared_gpios(of_node, dt);
 	dt->num_shared_gpio = of_property_count_u32_elems(of_node,
 		"sharedgpios");
 
@@ -959,10 +1048,10 @@ static int cam_res_mgr_probe(struct platform_device *pdev)
 	return rc;
 }
 
-static int cam_res_mgr_remove(struct platform_device *pdev)
+static void cam_res_mgr_remove(struct platform_device *pdev)
 {
 	component_del(&pdev->dev, &cam_res_mgr_component_ops);
-	return 0;
+	return;
 }
 
 static const struct of_device_id cam_res_mgr_dt_match[] = {

@@ -218,7 +218,7 @@ void cam_packet_dump_patch_info(struct cam_packet *packet,
 
 		if (!(*dst_cpu_addr))
 			CAM_ERR(CAM_ICP, "Null at dst addr %p", dst_cpu_addr);
-		
+
 		cam_mem_put_cpu_buf(patch_desc[i].dst_buf_hdl);
 	}
 }

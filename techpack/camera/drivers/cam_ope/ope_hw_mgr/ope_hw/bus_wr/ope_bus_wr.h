@@ -134,4 +134,3 @@ struct ope_bus_wr {
 };
 
 #endif /* OPE_BUS_WR_H */
-

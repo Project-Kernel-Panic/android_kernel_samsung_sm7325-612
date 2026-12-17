@@ -1151,4 +1151,3 @@ static struct cam_cpas_camnoc_qchannel cam580_cpas100_qchannel_info = {
 	.qchannel_status = 0x60,
 };
 #endif /* _CPASTOP_V580_100_H_ */
-

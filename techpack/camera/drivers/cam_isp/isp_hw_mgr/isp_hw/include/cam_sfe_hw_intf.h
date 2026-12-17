@@ -307,4 +307,3 @@ struct cam_sfe_acquire_args {
 int cam_sfe_hw_init(struct cam_hw_intf **sfe_hw, uint32_t hw_idx);
 
 #endif /* _CAM_SFE_HW_INTF_H_ */
-

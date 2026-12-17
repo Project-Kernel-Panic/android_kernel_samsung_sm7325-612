@@ -2446,7 +2446,7 @@ static uint32_t cam_eeprom_match_crc(struct cam_eeprom_memory_block_t *data, uin
  * This function iterates through blocks stored in block->map, reads each
  * region and concatenate them into the pre-allocated block->mapdata
  */
-static int cam_otp_read_memory(struct cam_eeprom_ctrl_t *e_ctrl, 
+static int cam_otp_read_memory(struct cam_eeprom_ctrl_t *e_ctrl,
 							   struct cam_eeprom_memory_block_t *block)
 {
 	int rc = 0;

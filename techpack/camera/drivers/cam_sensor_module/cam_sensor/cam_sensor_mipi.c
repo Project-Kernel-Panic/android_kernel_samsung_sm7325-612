@@ -192,7 +192,7 @@ int32_t cam_check_sensor_type(uint16_t sensor_id)
 	int32_t sensor_type = INVALID;
 
 	switch (sensor_id) {
- 		case SENSOR_ID_IMX555:
+		case SENSOR_ID_IMX555:
 		case SENSOR_ID_S5KHM3:
 		case SENSOR_ID_S5KHM6:
 #if defined(CONFIG_SEC_B2Q_PROJECT)
@@ -206,7 +206,7 @@ int32_t cam_check_sensor_type(uint16_t sensor_id)
 #endif
 		case FRONT_SENSOR_ID_IMX471:
 		case SENSOR_ID_S5KGH1:
- 			sensor_type = FRONT;
+			sensor_type = FRONT;
 			break;
 
 		case SENSOR_ID_S5K2L3:
@@ -229,7 +229,7 @@ int32_t cam_check_sensor_type(uint16_t sensor_id)
 			break;
 #if defined(CONFIG_SEC_Q2Q_PROJECT)
 		case FRONT_SENSOR_ID_IMX374:
- 			sensor_type = FRONT_TOP;
+			sensor_type = FRONT_TOP;
 			break;
 #endif
 #if defined(CONFIG_SEC_A73XQ_PROJECT)
@@ -284,7 +284,7 @@ void cam_mipi_init_setting(struct cam_sensor_ctrl_t *s_ctrl)
 		CAM_INFO(CAM_SENSOR, "[CAM_DBG] UW sensor_mode : %d / %d", s_ctrl->sensor_mode, num_uw_mipi_setting);
 		if (s_ctrl->sensor_mode == 0) {
 			s_ctrl->mipi_info = sensor_uw_mipi_A_mode;
-		} 
+		}
 		else {
 			s_ctrl->mipi_info = sensor_uw_mipi_A_mode;
 		}
@@ -348,7 +348,7 @@ void cam_mipi_update_info(struct cam_sensor_ctrl_t *s_ctrl)
 			CAM_ERR(CAM_SENSOR, "sensor setting size is out of bound");
 		}
 	}
- 	else {
+	else {
 		CAM_INFO(CAM_SENSOR, "not found rf channel, use default mipi clock");
 		s_ctrl->mipi_clock_index_new = 0;
 	}

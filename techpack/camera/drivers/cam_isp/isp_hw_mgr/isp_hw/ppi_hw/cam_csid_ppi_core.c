@@ -370,4 +370,3 @@ int cam_csid_ppi_hw_deinit(struct cam_csid_ppi_hw *csid_ppi_hw)
 	return cam_soc_util_release_platform_resource(
 		&csid_ppi_hw->hw_info->soc_info);
 }
-

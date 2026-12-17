@@ -1346,4 +1346,3 @@ int cam_vfe_camif_lite_ver3_deinit(
 
 	return 0;
 }
-

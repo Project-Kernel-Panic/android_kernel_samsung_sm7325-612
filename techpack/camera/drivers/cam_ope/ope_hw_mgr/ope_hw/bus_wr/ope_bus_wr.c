@@ -799,4 +799,3 @@ int cam_ope_bus_wr_process(struct ope_hw *ope_hw_info,
 
 	return rc;
 }
-

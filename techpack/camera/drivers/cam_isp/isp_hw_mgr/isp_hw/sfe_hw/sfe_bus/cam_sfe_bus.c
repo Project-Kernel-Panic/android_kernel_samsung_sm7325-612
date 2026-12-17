@@ -89,4 +89,3 @@ int cam_sfe_bus_deinit(
 
 	return rc;
 }
-

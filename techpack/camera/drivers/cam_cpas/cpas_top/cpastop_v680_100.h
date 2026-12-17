@@ -1340,4 +1340,3 @@ static struct cam_camnoc_info cam680_cpas100_camnoc_info = {
 };
 
 #endif /* _CPASTOP_V680_100_H_ */
-

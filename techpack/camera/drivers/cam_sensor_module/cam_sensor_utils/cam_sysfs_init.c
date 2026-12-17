@@ -176,7 +176,7 @@ static ssize_t rear_firmware_store(struct device *dev,
 	return size;
 }
 
-#if defined(CONFIG_SEC_A52SXQ_PROJECT) 
+#if defined(CONFIG_SEC_A52SXQ_PROJECT)
 static ssize_t rear_type_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
@@ -184,9 +184,9 @@ static ssize_t rear_type_show(struct device *dev,
 	char cam_type_sony[] = "SONY_IMX682\n";
 	char cam_type_lsi[] = "SLSI_S5KGW1P\n";
 
-	if (rear_fw_ver[4] == 'L') 
+	if (rear_fw_ver[4] == 'L')
 		rc = scnprintf(buf, PAGE_SIZE, "%s", cam_type_lsi);
-	else 
+	else
 		rc = scnprintf(buf, PAGE_SIZE, "%s", cam_type_sony);
 
 	if (rc)
@@ -227,9 +227,9 @@ static ssize_t front_camera_type_show(struct device *dev,
 	char cam_type_sony[] = "SONY_IMX616\n";
 	char cam_type_lsi[] = "SLSI_S5KGD2\n";
 
-	if (front_cam_fw_ver[4] == 'L') 
+	if (front_cam_fw_ver[4] == 'L')
 		rc = scnprintf(buf, PAGE_SIZE, "%s", cam_type_lsi);
-	else 
+	else
 		rc = scnprintf(buf, PAGE_SIZE, "%s", cam_type_sony);
 
 	if (rc)
@@ -1372,7 +1372,7 @@ static ssize_t front2_camera_moduleid_show(struct device *dev,
 
 char supported_camera_ids[] = {
 	0,  //REAR_0 = Rear Wide
-	1,  // FRONT WIDE 
+	1,  // FRONT WIDE
 	2,  //FRONT WIDE IN TABS7FE ELSE REAR_UW
 #if !defined(CONFIG_SEC_GTS7FEWIFI_PROJECT) && !defined(CONFIG_SEC_XCOVERPRO2_PROJECT) && !defined(CONFIG_SEC_GTACTPRO2_PROJECT) && !defined(CONFIG_SEC_GTACT4PRO_PROJECT) && !defined(CONFIG_SEC_GTACT4PROWIFI_PROJECT)
 #if !defined(CONFIG_SEC_M52XQ_PROJECT)
@@ -2109,7 +2109,7 @@ static ssize_t rear2_type_show(struct device *dev,
 	struct device_attribute *attr, char *buf)
 {
 	int rc = 0;
-#if defined(CONFIG_SEC_A52SXQ_PROJECT) 
+#if defined(CONFIG_SEC_A52SXQ_PROJECT)
 	char cam_type[] = "SLSI_S5K3L6\n";
 #elif defined(CONFIG_SEC_XCOVERPRO2_PROJECT)
 	char cam_type[] = "SONY_IMX355\n";
@@ -4916,7 +4916,7 @@ int cam_sysfs_init_module(void)
 	svc_cheating_prevent_device_file_create();
 
 	if (camera_class == NULL) {
-		camera_class = class_create(THIS_MODULE, "camera");
+		camera_class = class_create("camera");
 		if (IS_ERR(camera_class))
 			pr_err("failed to create device cam_dev_rear!\n");
 	}

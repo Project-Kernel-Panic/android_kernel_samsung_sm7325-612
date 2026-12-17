@@ -22,8 +22,8 @@
 #else
 
 #include <linux/msm_ion.h>
-#include <linux/ion_kernel.h>
-#include <soc/qcom/scm.h>
+#include <linux/ion.h>
+
 
 #endif
 

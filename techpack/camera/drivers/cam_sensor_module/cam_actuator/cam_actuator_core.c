@@ -173,7 +173,7 @@ int32_t cam_actuator_i2c_write(struct cam_actuator_ctrl_t *a_ctrl, uint32_t reg_
 	struct cam_sensor_i2c_reg_setting reg_setting;
 	struct cam_sensor_i2c_reg_array reg_arr;
 	int rc = 0;
-	
+
 	memset(&reg_setting, 0, sizeof(reg_setting));
 	memset(&reg_arr, 0, sizeof(reg_arr));
 
@@ -197,7 +197,7 @@ int32_t cam_actuator_i2c_write(struct cam_actuator_ctrl_t *a_ctrl, uint32_t reg_
 
 
 	if (rc < 0) {
- 		CAM_ERR(CAM_ACTUATOR, "Failed to random write I2C settings for reg:0x%x data:0x%x err:%d", reg_addr, reg_data, rc);
+		CAM_ERR(CAM_ACTUATOR, "Failed to random write I2C settings for reg:0x%x data:0x%x err:%d", reg_addr, reg_data, rc);
 	}
 
 	return rc;
@@ -275,7 +275,7 @@ int32_t cam_actuator_check_pwr(
 		if(val==0)
 			return -EINVAL;
 	}
-	
+
 	return 0;
 }
 
@@ -293,7 +293,7 @@ int32_t cam_actuator_do_soft_landing(struct cam_actuator_ctrl_t *a_ctrl)
 	if (rc < 0)  {
 		CAM_ERR(CAM_ACTUATOR, "Sensor powered off first - actuator slave will not be read now :%d", rc);
 		return 0;
-	}		
+	}
 	cam_actuator_busywait(a_ctrl);
 	rc = cam_actuator_i2c_read(a_ctrl, 0x02, &reg_data, CAMERA_SENSOR_I2C_TYPE_BYTE, CAMERA_SENSOR_I2C_TYPE_BYTE);
 	if (rc < 0) {
@@ -343,7 +343,7 @@ int32_t cam_actuator_do_soft_landing(struct cam_actuator_ctrl_t *a_ctrl)
 		CAM_ERR(CAM_ACTUATOR, "preset register - i2c write fail err:%d", rc);
 		return 0;
 	}
-	
+
 
 	CAM_INFO(CAM_ACTUATOR, "preset initial position:%d ", position);
 
@@ -436,8 +436,8 @@ static int32_t cam_actuator_i2c_modes_util(
 			io_master_info,
 			&(i2c_list->i2c_settings),
 			0);
-			
-	
+
+
 		if (rc < 0) {
 			CAM_ERR(CAM_ACTUATOR,
 				"Failed to seq write I2C settings: %d",
@@ -449,7 +449,7 @@ static int32_t cam_actuator_i2c_modes_util(
 			io_master_info,
 			&(i2c_list->i2c_settings),
 			1);
-		
+
 		if (rc < 0) {
 			CAM_ERR(CAM_ACTUATOR,
 				"Failed to burst write I2C settings: %d",
@@ -473,7 +473,7 @@ static int32_t cam_actuator_i2c_modes_util(
 				return rc;
 			}
 		}
-		
+
 	}
 
 	return rc;

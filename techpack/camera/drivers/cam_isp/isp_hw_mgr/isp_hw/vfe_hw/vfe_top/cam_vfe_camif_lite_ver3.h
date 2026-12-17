@@ -64,4 +64,3 @@ int cam_vfe_camif_lite_ver3_deinit(
 	struct cam_isp_resource_node  *camif_node);
 
 #endif /* _CAM_VFE_CAMIF_LITE_VER3_H_ */
-

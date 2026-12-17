@@ -2973,7 +2973,8 @@ int cam_ois_parsing_raw_data(struct cam_ois_ctrl_t *o_ctrl,
 				j++;
 			}
 		}
-		kstrtol(efs_data, 10, raw_data_x);
+		if (kstrtol(efs_data, 10, raw_data_x))
+			CAM_ERR(CAM_OIS, "gyro cal: bad number in efs data");
 
 		memset(efs_data, 0x00, sizeof(efs_data));
 		j = 0;
@@ -2983,7 +2984,8 @@ int cam_ois_parsing_raw_data(struct cam_ois_ctrl_t *o_ctrl,
 				j++;
 			}
 		}
-		kstrtol(efs_data, 10, raw_data_y);
+		if (kstrtol(efs_data, 10, raw_data_y))
+			CAM_ERR(CAM_OIS, "gyro cal: bad number in efs data");
 
 #if defined(CONFIG_SAMSUNG_OIS_Z_AXIS_CAL)
 		if (detect_comma_z) {
@@ -2995,7 +2997,8 @@ int cam_ois_parsing_raw_data(struct cam_ois_ctrl_t *o_ctrl,
 					j++;
 				}
 			}
-			kstrtol(efs_data, 10, raw_data_z);
+			if (kstrtol(efs_data, 10, raw_data_z))
+				CAM_ERR(CAM_OIS, "gyro cal: bad number in efs data");
 		}
 #endif
 	} else {
@@ -3360,7 +3363,7 @@ FW_UPDATE_RETRY:
 	if(update_retries < 0){
 		is_mcu_nack = false;
 	}
- 	if (!is_empty_cal_ver || is_mcu_nack == true) {
+	if (!is_empty_cal_ver || is_mcu_nack == true) {
 		if (strncmp(o_ctrl->phone_ver, o_ctrl->module_ver, OIS_MCU_VERSION_SIZE) == '\0' || is_mcu_nack == true) { //check if it is same hw (phone ver = module ver)
 			if ((strncmp(o_ctrl->phone_ver, o_ctrl->module_ver, OIS_VER_SIZE) > '\0')
 				|| is_force_update || is_mcu_nack == true) {

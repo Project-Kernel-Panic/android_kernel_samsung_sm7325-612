@@ -142,8 +142,7 @@ static int cam_cpas_update_camnoc_node(struct cam_cpas *cpas_core,
 	struct device_node *camnoc_node;
 	int rc;
 
-	camnoc_node = of_find_node_by_name(curr_node,
-			"qcom,axi-port-camnoc");
+	camnoc_node = of_get_child_by_name(curr_node, "qcom,axi-port-camnoc");
 	if (camnoc_node) {
 
 		if (*camnoc_idx >=
@@ -261,8 +260,7 @@ static int cam_cpas_parse_node_tree(struct cam_cpas *cpas_core,
 				&curr_node_ptr->merge_type);
 
 			curr_node_ptr->axi_port_idx = -1;
-			mnoc_node = of_find_node_by_name(curr_node,
-				"qcom,axi-port-mnoc");
+			mnoc_node = of_get_child_by_name(curr_node, "qcom,axi-port-mnoc");
 			if (mnoc_node) {
 				if (mnoc_idx >= CAM_CPAS_MAX_AXI_PORTS)
 					return -EINVAL;
@@ -327,6 +325,8 @@ static int cam_cpas_parse_node_tree(struct cam_cpas *cpas_core,
 
 					cpas_core->axi_port[mnoc_idx].bus_client
 					.common_data.dst_id = dst_args.args[0];
+					cpas_core->axi_port[mnoc_idx].bus_client
+					.common_data.icc_np = mnoc_node;
 					cpas_core->axi_port[mnoc_idx].bus_client
 						.common_data.num_usecases = 2;
 				} else {
@@ -447,18 +447,31 @@ static int cam_cpas_parse_node_tree(struct cam_cpas *cpas_core,
 					client_name);
 			}
 
-			parent_node = of_parse_phandle(curr_node,
-				"parent-node", 0);
-			if (parent_node) {
-				of_property_read_u32(parent_node, "cell-index",
-					&cell_idx);
-				curr_node_ptr->parent_node =
-					soc_private->tree_node[cell_idx];
-			} else {
-				CAM_DBG(CAM_CPAS,
-					"no parent node at this level");
-			}
 		}
+	}
+	/*
+	 * a52sxq: link parents only after every level is parsed. The 6.12
+	 * board tree (fdtoverlay-merged) lists level0..level3, while 5.4
+	 * listed level3..level0, so the parent's tree_node[] was still NULL
+	 * and every AXI vote was dropped.
+	 */
+	for (i = 0; i < CAM_CPAS_MAX_TREE_NODES; i++) {
+		curr_node_ptr = soc_private->tree_node[i];
+		if (!curr_node_ptr)
+			continue;
+		parent_node = of_parse_phandle(curr_node_ptr->tree_dev_node,
+			"parent-node", 0);
+		if (!parent_node)
+			continue;
+		rc = of_property_read_u32(parent_node, "cell-index", &cell_idx);
+		of_node_put(parent_node);
+		if (rc || cell_idx >= CAM_CPAS_MAX_TREE_NODES ||
+		    !soc_private->tree_node[cell_idx]) {
+			CAM_ERR(CAM_CPAS, "%s: unresolved parent-node",
+				curr_node_ptr->node_name);
+			return -EINVAL;
+		}
+		curr_node_ptr->parent_node = soc_private->tree_node[cell_idx];
 	}
 	mutex_init(&cpas_core->tree_lock);
 	cam_cpas_util_debug_parse_data(soc_private);
@@ -717,6 +730,7 @@ int cam_cpas_get_custom_dt_info(struct cam_hw_info *cpas_hw,
 		}
 
 		cpas_core->ahb_bus_client.common_data.dst_id = dst_args.args[0];
+		cpas_core->ahb_bus_client.common_data.icc_np = of_node;
 
 		rc = of_property_read_u32(of_node, "cam-ahb-num-cases",
 			&cpas_core->ahb_bus_client.common_data.num_usecases);

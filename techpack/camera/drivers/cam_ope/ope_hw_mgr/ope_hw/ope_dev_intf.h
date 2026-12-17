@@ -183,4 +183,3 @@ int cam_ope_subdev_init_module(void);
 void cam_ope_subdev_exit_module(void);
 
 #endif /* CAM_OPE_DEV_INTF_H */
-

@@ -829,7 +829,7 @@ int cam_sensor_i2c_command_parser(
 		cam_mem_put_cpu_buf(cmd_desc[i].mem_handle);
 	}
 	return rc;
-	
+
 end:
 	cam_mem_put_cpu_buf(cmd_desc[i].mem_handle);
 	return rc;
@@ -2540,7 +2540,7 @@ int cam_sensor_util_power_down(struct cam_sensor_power_ctrl_t *ctrl,
 				if (pd->seq_val == INVALID_VREG) {
 				CAM_INFO(CAM_SENSOR, "Camera power pd->seq_val = %d", pd->seq_val);
 				break;
- 				}
+				}
 #endif
 			ps = msm_camera_get_power_settings(
 				ctrl, pd->seq_type,

@@ -302,5 +302,3 @@ int cam_ope_context_deinit(struct cam_ope_context *ctx)
 
 	return 0;
 }
-
-

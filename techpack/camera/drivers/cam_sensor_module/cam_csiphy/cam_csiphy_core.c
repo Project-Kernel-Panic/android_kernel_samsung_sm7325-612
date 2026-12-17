@@ -734,9 +734,9 @@ static void cam_csiphy_cphy_overwrite_config(
 
 #if defined(CONFIG_SEC_Q2Q_PROJECT)
 				int wide_tunning_addr[] = { 0x98C, 0xA8C, 0xB8C };
-		
+
 				int wide_tunning_data[] = { 0xA0, 0xA0, 0xA0 };
-		
+
 				if (csiphy_device->soc_info.index == 0) { // Wide sensor
 					addrs = wide_tunning_addr;
 					datas = wide_tunning_data;
@@ -1283,7 +1283,7 @@ int32_t cam_csiphy_core_cfg(void *phy_dev,
 	int32_t              rc = 0;
 	void __iomem         *csiphybase;
 	uint32_t             i;
-	struct cam_hw_soc_info *soc_info;	
+	struct cam_hw_soc_info *soc_info;
 
 	if (!csiphy_dev || !cmd) {
 		CAM_ERR(CAM_CSIPHY, "Invalid input args");
@@ -1301,7 +1301,7 @@ int32_t cam_csiphy_core_cfg(void *phy_dev,
 		CAM_ERR(CAM_CSIPHY, "Null Soc_info");
 		return -EINVAL;
 	}
-	csiphybase = soc_info->reg_map[0].mem_base;	
+	csiphybase = soc_info->reg_map[0].mem_base;
 
 	CAM_DBG(CAM_CSIPHY, "Opcode received: %d", cmd->op_code);
 	mutex_lock(&csiphy_dev->mutex);
@@ -1783,7 +1783,7 @@ int32_t cam_csiphy_core_cfg(void *phy_dev,
 		}
 
 		if (csiphy_dump == 1)
-			cam_csiphy_mem_dmp(&csiphy_dev->soc_info);		
+			cam_csiphy_mem_dmp(&csiphy_dev->soc_info);
 
 		CAM_DBG(CAM_CSIPHY, "START DEV CNT: %d",
 			csiphy_dev->start_dev_count);
