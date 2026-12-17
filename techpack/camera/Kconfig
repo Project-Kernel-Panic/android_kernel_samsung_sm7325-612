@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config SPECTRA_CAMERA
+	tristate "Qualcomm camera driver"
+
+config SAMSUNG_REAR_QUADRA
+	def_bool SEC_A52SXQ_PROJECT || SEC_A73XQ_PROJECT
+	depends on SPECTRA_CAMERA

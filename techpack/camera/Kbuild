@@ -1,0 +1,12 @@
+# In-tree build of the Samsung camera stack for the SM7325 boards
+export CONFIG_SPECTRA_CAMERA=m
+export CONFIG_SPECTRA_ISP=y
+export CONFIG_SPECTRA_SENSOR=y
+export CONFIG_SPECTRA_ICP=y
+export CONFIG_SPECTRA_JPEG=y
+export CONFIG_SPECTRA_LRME=y
+
+obj-y += drivers/
+export CONFIG_SAMSUNG_OIS_MCU_STM32=y
+export CONFIG_CAMERA_FRAME_CNT_DBG=y
+export CONFIG_CAMERA_FRAME_CNT_CHECK=y

@@ -10,6 +10,7 @@
 #include "sm7325-samsung-display.dtsi"
 #include "sm7325-samsung-audio.dtsi"
 #include "sm7325-samsung-fingerprint.dtsi"
+#include "sm7325-samsung-camera.dtsi"
 
 / {
 	model = "Samsung Galaxy A52s 5G";
