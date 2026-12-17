@@ -1144,7 +1144,7 @@ int sec_vibrator_register(struct sec_vibrator_drvdata *ddata)
 	ddata->timer.function = haptic_timer_func;
 
 	/* create /sys/class/timed_output/vibrator */
-	ddata->to_class = class_create(THIS_MODULE, "timed_output");
+	ddata->to_class = class_create("timed_output");
 	if (IS_ERR(ddata->to_class)) {
 		ret = PTR_ERR(ddata->to_class);
 		goto err_class_create;
