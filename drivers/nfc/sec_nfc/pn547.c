@@ -132,11 +132,7 @@ struct pn547_dev *get_nfcc_dev_data(void)
 #ifdef FEATURE_SN100X
 void pn547_register_ese_shutdown(void (*func)(void))
 {
-#if IS_ENABLED(CONFIG_BATTERY_SAMSUNG) && !defined(CONFIG_NFC_PVDD_LATE_ENABLE)
-	if (!lpcharge && pn547_dev)
-#else
 	if (nfc_param_lpcharge != LPM_TRUE && pn547_dev)
-#endif
 		pn547_dev->ese_shutdown = func;
 }
 #endif
@@ -2346,12 +2342,10 @@ static int __init pn547_dev_init(void)
 #else
 	NFC_LOG_INFO("Loading pn547 driver\n");
 #endif
-#if IS_ENABLED(CONFIG_BATTERY_SAMSUNG) && !defined(CONFIG_NFC_PVDD_LATE_ENABLE)
-	if (lpcharge) {
+	if (nfc_param_lpcharge == LPM_TRUE) {
 		NFC_LOG_ERR("LPM, Do not load nfc driver\n");
 		return 0;
 	}
-#endif
 	ret = i2c_add_driver(&pn547_driver);
 	if (ret)
 		return ret;
@@ -2385,11 +2379,7 @@ static int __init pn547_dev_init(void)
 #endif
 	NFC_LOG_INFO("%s lpcharge %d\n", __func__, nfc_param_lpcharge);
 
-#if IS_ENABLED(CONFIG_BATTERY_SAMSUNG) && !defined(CONFIG_NFC_PVDD_LATE_ENABLE)
-	if (lpcharge) {
-#else
 	if (nfc_param_lpcharge == LPM_TRUE) {
-#endif
 		NFC_LOG_ERR("LPM, Do not load nfc driver\n");
 		return 0;
 	}

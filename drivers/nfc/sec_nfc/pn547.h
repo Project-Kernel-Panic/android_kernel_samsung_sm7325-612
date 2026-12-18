@@ -259,7 +259,6 @@ void pn547_register_ese_shutdown(void (*func)(void));
 #endif
 
 #if IS_ENABLED(CONFIG_BATTERY_SAMSUNG) && !defined(CONFIG_NFC_PVDD_LATE_ENABLE)
-extern unsigned int lpcharge;
 #endif
 extern int ese_spi_pinctrl(int enable);
 
