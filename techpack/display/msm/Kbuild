@@ -328,4 +328,14 @@ msm_drm-y += samsung/PBA_BOOTING/ss_dsi_panel_PBA_BOOTING_fhd.o \
 	samsung/ss_copr_common.o \
 	samsung/ss_wrapper_common.o \
 	samsung/SELF_DISPLAY/self_display_FC3.o
+ifeq ($(CONFIG_SEC_M52XQ_PROJECT),y)
+ccflags-y += -include $(DISPLAY_ROOT)/msm/samsung/m52xq_conf.h
+msm_drm-y += samsung/SW83109_BF067XMM/ss_dsi_panel_SW83109_BF067XMM.o \
+	samsung/SELF_DISPLAY/self_display_SW83109.o
+endif
+ifeq ($(CONFIG_SEC_A73XQ_PROJECT),y)
+ccflags-y += -include $(DISPLAY_ROOT)/msm/samsung/a73xq_conf.h
+msm_drm-y += samsung/SW83109_BF067XMM_A73/ss_dsi_panel_SW83109_BF067XMM_A73.o \
+	samsung/SELF_DISPLAY/self_display_SW83109_A73.o
+endif
 endif

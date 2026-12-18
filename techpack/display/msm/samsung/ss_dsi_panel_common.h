@@ -1715,6 +1715,8 @@ void B5_S6E3FC5_AMB338EH01_SVGA_init(struct samsung_display_driver_data *vdd);
 void PBA_BOOTING_FHD_init(struct samsung_display_driver_data *vdd);
 void PBA_BOOTING_FHD_DSI1_init(struct samsung_display_driver_data *vdd);
 void S6E3FC3_AMS646YD01_LO_FHD_init(struct samsung_display_driver_data *vdd); /* a52sxq */
+void SW83109_BF067XMM_FHD_init(struct samsung_display_driver_data *vdd); /* m52xq */
+void SW83109_BF067XMM_A73_FHD_init(struct samsung_display_driver_data *vdd); /* a73xq */
 
 struct panel_func {
 	/* ON/OFF */
