@@ -113,3 +113,5 @@ CFLAGS_battery/charger/s2mu106_charger/s2mu106_pmeter.o += -include $(src)/inclu
 CFLAGS_battery/fuelgauge/s2mu106_fuelgauge/s2mu106_fuelgauge.o += -include $(src)/include-a73/a73_psy_compat.h
 CFLAGS_battery/charger/s2mu106_charger/s2mu106_charger.o += -include $(src)/include-a73/a73_psy_compat.h
 CFLAGS_usb/typec/slsi/s2mu106/s2mu106-usbpd.o += -include $(src)/include-a73/a73_psy_compat.h
+obj-$(CONFIG_LEDS_S2MU106_FLASH) += leds54/leds-s2mu106.o
+CFLAGS_leds54/leds-s2mu106.o += -include $(src)/include-a73/a73_psy_compat.h

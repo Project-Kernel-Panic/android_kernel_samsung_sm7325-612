@@ -246,4 +246,8 @@ config S2M_SUPPORT_DELAYED_REQUEST_MESSAGE_UFP
 config LSI_IFPMIC
 	bool "LSI IFPMIC support"
 
+config LEDS_S2MU106_FLASH
+	tristate "S2MU106 camera flash LED"
+	depends on MFD_S2MU106
+
 endmenu
