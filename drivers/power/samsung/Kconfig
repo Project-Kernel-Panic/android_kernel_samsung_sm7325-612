@@ -148,4 +148,102 @@ config SUPPORT_USB_TYPEC_OPS
 config USB_AUDIO_ENHANCED_DETECT_TIME
 	bool "USB audio enhanced detect time"
 
+config MFD_S2MU106
+	tristate "Samsung S2MU106 IFPMIC MFD"
+	depends on I2C
+	select MFD_CORE
+
+config CHARGER_S2MU106
+	tristate "S2MU106 battery charger"
+	depends on MFD_S2MU106
+
+config PM_S2MU106
+	tristate "S2MU106 power meter"
+	depends on MFD_S2MU106
+
+config FUELGAUGE_S2MU106
+	tristate "S2MU106 fuel gauge"
+	depends on MFD_S2MU106
+
+config FUELGAUGE_S2MU106_USE_5MILLIOHM
+	bool "S2MU106 fuel gauge with 5mohm sense resistor"
+	depends on FUELGAUGE_S2MU106
+
+config CHARGER_SM5451
+	tristate "SM5451 direct charger"
+	depends on I2C
+
+config MUIC_SYSFS
+	bool "MUIC common sysfs"
+	depends on MUIC_NOTIFIER
+
+config MUIC_MANAGER
+	tristate "MUIC manager"
+	depends on MUIC_NOTIFIER
+
+config MUIC_SUPPORT_POWERMETER
+	bool "MUIC supports power meter"
+	depends on MUIC_NOTIFIER
+
+config MUIC_SUPPORT_PRSWAP
+	bool "MUIC supports power role swap"
+	depends on MUIC_NOTIFIER
+
+config HV_MUIC_VOLTAGE_CTRL
+	bool "HV MUIC voltage control"
+
+config MUIC_S2MU106
+	tristate "S2MU106 MUIC"
+	depends on MFD_S2MU106
+
+config HV_MUIC_S2MU106_AFC
+	tristate "S2MU106 MUIC AFC"
+	depends on MUIC_HV && MUIC_S2MU106
+
+config HV_MUIC_AFC_DISABLE_ENFORCE
+	bool "Disable S2MU106 AFC enforce"
+	depends on HV_MUIC_S2MU106_AFC
+
+config MUIC_S2MU106_RID
+	bool "S2MU106 MUIC RID"
+	depends on MUIC_S2MU106
+
+config MUIC_NOT_SUPPORT_QC
+	bool "S2MU106 MUIC without QC AFC"
+	depends on MUIC_HV && MUIC_S2MU106
+
+config MUIC_HV_SUPPORT_POGO_DOCK
+	bool "MUIC HV POGO dock support"
+	depends on MUIC_HV
+
+config S2MU106_TYPEC_WATER
+	bool "S2MU106 Type-C water detection"
+	depends on MUIC_S2MU106
+
+config S2MU106_TYPEC_WATER_SBU
+	bool "S2MU106 Type-C water detection SBU"
+	depends on S2MU106_TYPEC_WATER
+
+config PDIC_SLSI_NON_MCU
+	tristate "Samsung SLSI non-MCU USB PD"
+	depends on I2C
+
+
+config PDIC_PD30
+	bool "SLSI USB PD 3.0 support"
+	depends on PDIC_SLSI_NON_MCU
+
+config PDIC_S2MU106
+	tristate "S2MU106 USB PD"
+	depends on PDIC_SLSI_NON_MCU
+
+config S2MU106_PDIC_TRY_SNK
+	bool "S2MU106 USB PD try.SNK"
+
+config S2M_SUPPORT_DELAYED_REQUEST_MESSAGE_UFP
+	bool "SLSI USB PD delayed request message in UFP"
+
+config LSI_IFPMIC
+	bool "LSI IFPMIC support"
+
 endmenu
