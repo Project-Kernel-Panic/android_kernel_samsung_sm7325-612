@@ -20,3 +20,13 @@ config SEC_NFC_WAKELOCK_METHOD
 	int "NFC wakelock method"
 	default 0
 	depends on SAMSUNG_NFC
+
+config NFC_PN547
+	bool "NXP PN547 NFC controller"
+	depends on SAMSUNG_NFC
+	default n
+
+config NFC_FEATURE_SN100U
+	bool "NXP SN100U NFC cold reset support"
+	depends on SAMSUNG_NFC
+	default n
