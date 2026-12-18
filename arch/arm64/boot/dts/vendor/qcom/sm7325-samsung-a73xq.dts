@@ -19,6 +19,7 @@
 #include "sm7325-samsung-a73xq-nfc.dtsi"
 #include "sm7325-samsung-a73xq-power.dtsi"
 #include "sm7325-samsung-a73xq-camera.dtsi"
+#include "sm7325-samsung-a73xq-grip.dtsi"
 
 / {
 	model = "Samsung Galaxy A73 5G";

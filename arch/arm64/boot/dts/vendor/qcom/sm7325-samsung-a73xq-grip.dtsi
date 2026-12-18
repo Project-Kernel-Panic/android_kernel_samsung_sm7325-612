@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// A73xq grip sensor (Semtech SX9380) from LOS 5.4 a73xq_eur_open_w00_r02.dts.
+
+&soc {
+	grip_i2c: i2c@17 {
+		status = "okay";
+		cell-index = <0x11>;
+		compatible = "i2c-gpio";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		gpios = <&tlmm 8 0>, <&tlmm 9 0>;
+		i2c-gpio,delay-us = <2>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&grip_i2c_active>;
+
+		sx938x_i2c: sx938x-i2c@28 {
+			compatible = "sx938x";
+			reg = <0x28>;
+			status = "okay";
+			pinctrl-names = "default";
+			pinctrl-0 = <&grip_int_active>;
+			interrupt-parent = <&tlmm>;
+			interrupts = <7 0>;
+			sx938x,ldo_en = <&tlmm 104 0>;
+			sx938x,nirq-gpio = <&tlmm 7 0>;
+			Semtech,reg-num = <24>;
+			sx938x,unknown_sel = <1>;
+			sx938x,irq_enable_reg = <0x0e>;
+			sx938x,irqcfg_reg = <0x00>;
+			sx938x,gnrl_ctrl0_reg = <0x03>;
+			sx938x,gnrl_ctrl1_reg = <0x00>;
+			sx938x,gnrl_ctrl2_reg = <0x32>;
+			sx938x,afe_ctrl1_reg = <0x00>;
+			sx938x,afe_param0_phr_reg = <0x0c>;
+			sx938x,afe_param1_phr_reg = <0x46>;
+			sx938x,afe_param0_phm_reg = <0x0f>;
+			sx938x,afe_param1_phm_reg = <0x18>;
+			sx938x,proxctrl0_phr_reg = <0x09>;
+			sx938x,proxctrl0_phm_reg = <0x0a>;
+			sx938x,proxctrl1_reg = <0x20>;
+			sx938x,proxctrl2_reg = <0x60>;
+			sx938x,proxctrl3_reg = <0x0d>;
+			sx938x,proxctrl4_reg = <0x25>;
+			sx938x,proxctrl5_reg = <0x22>;
+			sx938x,refcorr0_reg = <0x00>;
+			sx938x,refcorr1_reg = <0x00>;
+			sx938x,usefilter0_reg = <0x00>;
+			sx938x,usefilter1_reg = <0x00>;
+			sx938x,usefilter2_reg = <0x00>;
+			sx938x,usefilter3_reg = <0x00>;
+			sx938x,usefilter4_reg = <0x00>;
+		};
+	};
+};
+
+&tlmm {
+	grip_i2c_active: grip_i2c_active {
+		mux {
+			pins = "gpio8", "gpio9";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio8", "gpio9";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+
+	grip_int_active: grip_int_active {
+		mux {
+			pins = "gpio7";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio7";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+};

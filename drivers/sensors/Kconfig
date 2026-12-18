@@ -18,3 +18,29 @@ config SENSORS_A96T3X6_SUB
 	default n
 	help
 	  Abov A96T3X6 secondary grip sensor driver for M52xq.
+
+config SENSORS_A73_ADSP_FACTORY
+	tristate "Samsung A73xq adsp_factory sensor module"
+	depends on SEC_A73XQ_PROJECT
+	default n
+	help
+	  Samsung adsp_factory sensor module (ICM4X6XX/AK09918/STK3A9X + SX938x grip) for A73xq.
+
+config SENSORS_M52_ADSP_FACTORY
+	tristate "Samsung M52xq adsp_factory sensor module"
+	depends on SEC_M52XQ_PROJECT
+	default n
+	help
+	  Samsung adsp_factory sensor module (LSM6DSL/AK09918/STK3A9X) for M52xq.
+
+config SENSORS_A96T3X6_LDO_SHARE
+	bool "ABOV A96T3X6 shared LDO support"
+	depends on SENSORS_A96T3X6 || SENSORS_A96T3X6_SUB
+	help
+	  Keep the shared grip LDO powered continuously across main/sub sensors.
+
+config SENSORS_A96T3X6_CRC_CHECK
+	bool "ABOV A96T3X6 CRC firmware check"
+	depends on SENSORS_A96T3X6 || SENSORS_A96T3X6_SUB
+	help
+	  Verify firmware integrity using CRC rather than simple checksum compare.
