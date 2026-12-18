@@ -178,6 +178,9 @@ endif
 # for LAHAINA sound card driver
 ifdef CONFIG_SND_SOC_LAHAINA
 	MACHINE_OBJS += lahaina.o
+ifeq ($(CONFIG_SEC_A73XQ_PROJECT),y)
+	CFLAGS_lahaina.o += -I$(AUDIO_ROOT)/asoc/codecs/cirrus_a73/include
+endif
 	# Samsung SM7325 : /sys/class/audio/earjack callbacks, as 5.4 asoc/Kbuild:207.
 	# Imports audio_register_*_cb from sec_audio_sysfs.ko (loaded before machine_dlkm).
 	MACHINE_OBJS += sec_wcd_sysfs_cb.o

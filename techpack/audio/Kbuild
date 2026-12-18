@@ -15,3 +15,10 @@ endif
 obj-y += soc/ ipc/ dsp/ asoc/
 # Samsung SM7325 : TAS256x smart amp and the sec audio sysfs class, same place as on 5.4
 obj-y += asoc/codecs/sec_audio/ asoc/codecs/tas256x/
+# M52xq: NXP TFA98xx smart amp codec (LOS 5.4 source; A52/A73 unaffected)
+ifeq ($(CONFIG_SEC_M52XQ_PROJECT),y)
+obj-y += asoc/codecs/tfa9874/
+endif
+ifeq ($(CONFIG_SEC_A73XQ_PROJECT),y)
+obj-y += asoc/codecs/cirrus_a73/
+endif

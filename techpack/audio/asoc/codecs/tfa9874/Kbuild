@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# NXP TFA9874/TFA9878 smart amplifier driver (tfa98xx_dlkm.ko), M52xq.
+ccflags-y += -I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/include/uapi \
+	-I$(src) -I$(src)/inc \
+	-include $(srctree)/techpack/audio/config/lahainaautoconf.h
+ccflags-y += -DTFA_NON_DSP_SOLUTION -DTFA98XX_TAOYAO
+obj-m += tfa98xx_dlkm.o
+tfa98xx_dlkm-y := src/tfa98xx.o src/tfa_container.o src/tfa_dsp.o src/tfa_init.o
