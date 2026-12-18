@@ -4057,7 +4057,7 @@ ssize_t rear_flash_store(struct device *dev,
 	sm5714_store(buf);
 #elif IS_ENABLED(CONFIG_LEDS_S2MU106_FLASH)
 	s2mu106_store(dev,attr,buf,count);
-#elif IS_ENABLED(CONFIG_LEDS_QTI_FLASH)
+#elif IS_ENABLED(CONFIG_LEDS_QTI_FLASH) && !defined(CONFIG_SEC_A73XQ_PROJECT)
     qti_flash_store(buf);
 #endif
 	return count;
@@ -4074,7 +4074,7 @@ ssize_t rear_flash_show(struct device *dev,
 	return sm5714_show(buf);
 #elif IS_ENABLED(CONFIG_LEDS_S2MU106_FLASH)
 	return s2mu106_show(dev,attr,buf);
-#elif IS_ENABLED(CONFIG_LEDS_QTI_FLASH)
+#elif IS_ENABLED(CONFIG_LEDS_QTI_FLASH) && !defined(CONFIG_SEC_A73XQ_PROJECT)
     return qti_flash_show(buf);
 #else
 	return 0;
