@@ -8,4 +8,7 @@ obj-$(CONFIG_INPUT_SEC_SECURE_TOUCH) += sec_secure_touch.o
 obj-$(CONFIG_TOUCHSCREEN_STM) += stm_ts.o
 stm_ts-y := stm/stm_i2c.o stm/stm_core.o stm/stm_fn.o stm/stm_fw.o stm/stm_dump.o stm/stm_cmd.o
 
-ccflags-y += -I$(src) -I$(src)/stm -Wformat
+ccflags-y += -I$(src) -I$(src)/stm -I$(src)/synaptics -Wformat
+obj-$(CONFIG_TOUCHSCREEN_SYNAPTICS) += synaptics_ts.o
+synaptics_ts-y := synaptics/synaptics_core.o synaptics/synaptics_interrupt.o synaptics/synaptics_fn.o synaptics/synaptics_fw.o synaptics/synaptics_dump.o synaptics/synaptics_cmd.o
+

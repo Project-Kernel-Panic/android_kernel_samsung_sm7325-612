@@ -22,6 +22,11 @@ config TOUCHSCREEN_STM
 	tristate "STMicroelectronics FTS5 touchscreen"
 	depends on I2C
 
+
+config TOUCHSCREEN_SYNAPTICS
+	tristate "Synaptics S3908 touchscreen"
+	depends on I2C
+
 config SAMSUNG_PRODUCT_SHIP
 	bool "Samsung product ship build"
 
