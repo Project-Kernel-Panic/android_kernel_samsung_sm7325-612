@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Samsung Galaxy A73 5G (SM-A736B, a73xq)
+ */
+
+/dts-v1/;
+
+#define SM7325_SAMSUNG_BOARD_A73XQ_SKIP_A52_PMIC 1
+#include "sm7325-samsung-common.dtsi"
+
+#include "sm7325-samsung-vibrator.dtsi"
+#include "sm7325-samsung-a73xq-touch.dtsi"
+#include "sm7325-samsung-a73xq-display-sde.dtsi"
+#include "sm7325-samsung-a73xq-display-panels.dtsi"
+#include "sm7325-samsung-a73xq-display-panel-clks.dtsi"
+#include "sm7325-samsung-audio-soc.dtsi"
+#include "sm7325-samsung-a73xq-audio.dtsi"
+#include "sm7325-samsung-a73xq-fingerprint.dtsi"
+#include "sm7325-samsung-a73xq-nfc.dtsi"
+#include "sm7325-samsung-a73xq-power.dtsi"
+#include "sm7325-samsung-a73xq-camera.dtsi"
+
+/ {
+	model = "Samsung Galaxy A73 5G";
+	compatible = "samsung,a73xq", "qcom,sm7325", "qcom,yupik";
+};
+
+/* the phone's ADSP image is larger than the reference board's */
+&pil_adsp_mem {
+	reg = <0x0 0x84700000 0x0 0x4800000>;
+};
+
+&pil_cvp_mem {
+	status = "disabled";
+};
+
+/delete-node/ &video_mem;
+
+&reserved_memory {
+	pil_video_mem: cvp@8b200000 {
+		reg = <0x0 0x8b200000 0x0 0x500000>;
+		no-map;
+	};
+};
+
+&msm_vidc {
+	memory-region = <&pil_video_mem>;
+};
+
+&pm8350c_l2 {
+	regulator-min-microvolt = <1800000>;
+	regulator-max-microvolt = <1800000>;
+	qcom,init-voltage = <1800000>;
+	regulator-always-on;
+};
+
+&pm8350c_l7 {
+	regulator-min-microvolt = <3300000>;
+	regulator-max-microvolt = <3300000>;
+	qcom,init-voltage = <3300000>;
+};
+
+&pm8350c_l12 {
+	regulator-min-microvolt = <1800000>;
+	regulator-max-microvolt = <1800000>;
+	qcom,init-voltage = <1800000>;
+	regulator-always-on;
+};
+
+&pm7325_s1 {
+	regulator-min-microvolt = <1856000>;
+};
+
+&apps_rsc_drv2 {
+	rpmh-regulator-ldoc6 {
+		qcom,mode-threshold-currents = <0 10000>;
+	};
+};
+
+&removed_mem {
+	reg = <0x0 0xc0000000 0x0 0x7d00000>;
+};
+
+&qseecom_mem {
+	size = <0x0 0x1c00000>;
+};
+
+&qseecom_ta_mem {
+	size = <0x0 0x2000000>;
+};
+
+&wpss_pas {
+	firmware-name = "wpss.mdt";
+};
+
+&pm8350c_flash {
+	status = "disabled";
+};
+
+&sdhc_2 {
+	cd-gpios = <&tlmm 91 0>;
+};

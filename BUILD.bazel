@@ -3516,3 +3516,11 @@ define_sm7325_kernel(
     dtbo_overlay = "vendor/qcom/sm7325-samsung-m52xq-overlay.dtbo",
     effective_dtb = "vendor/qcom/sm7325-samsung-m52xq-effective.dtb",
 )
+
+define_sm7325_kernel(
+    name = "a73xq",
+    defconfig_fragments = ["arch/arm64/configs/vendor/a73xq.config"],
+    dtb = "vendor/qcom/sm7325-samsung-a73xq.dtb",
+    dtbo_overlay = "vendor/qcom/sm7325-samsung-a73xq-overlay.dtbo",
+    effective_dtb = "vendor/qcom/sm7325-samsung-a73xq-effective.dtb",
+)

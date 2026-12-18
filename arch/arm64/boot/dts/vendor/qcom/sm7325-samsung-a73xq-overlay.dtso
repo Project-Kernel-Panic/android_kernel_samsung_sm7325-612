@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Samsung Galaxy A73 5G (SM-A736B, a73xq) board DTBO overlay
+ */
+
+/dts-v1/;
+/plugin/;
+
+/ {
+	model = "Samsung A73XQ PROJECT (board-id,02)";
+	compatible = "qcom,yupik-idp", "qcom,yupik", "qcom,idp";
+	qcom,msm-id = <475 0x10000>, <515 0x10000>;
+	qcom,board-id = <0x22 0x02>;
+	dtbo-version = <0x00>;
+	dtbo-hw_rev = <0x02>;
+	dtbo-hw_rev_end = <0x20>;
+};

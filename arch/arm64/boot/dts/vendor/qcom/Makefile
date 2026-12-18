@@ -15,3 +15,8 @@ DTC_FLAGS_sm7325-samsung-m52xq := -@
 DTC_FLAGS_sm7325-samsung-m52xq-overlay := -p 65536
 sm7325-samsung-m52xq-effective-dtbs := sm7325-samsung-m52xq.dtb sm7325-samsung-m52xq-overlay.dtbo
 dtb-$(CONFIG_ARCH_YUPIK) += sm7325-samsung-m52xq.dtb sm7325-samsung-m52xq-overlay.dtbo sm7325-samsung-m52xq-effective.dtb
+
+DTC_FLAGS_sm7325-samsung-a73xq := -@
+DTC_FLAGS_sm7325-samsung-a73xq-overlay := -p 65536
+sm7325-samsung-a73xq-effective-dtbs := sm7325-samsung-a73xq.dtb sm7325-samsung-a73xq-overlay.dtbo
+dtb-$(CONFIG_ARCH_YUPIK) += sm7325-samsung-a73xq.dtb sm7325-samsung-a73xq-overlay.dtbo sm7325-samsung-a73xq-effective.dtb
