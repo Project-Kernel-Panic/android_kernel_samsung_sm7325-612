@@ -18,7 +18,7 @@
 #include <linux/gpio.h>
 #include <linux/of_gpio.h>
 #include <linux/platform_device.h>
-#include <linux/sec_batt.h>
+#include <linux/pinctrl/consumer.h>
 #include <linux/power_supply.h>
 #include <linux/leds-s2mu106.h>
 #include <linux/mfd/slsi/s2mu106/s2mu106.h>

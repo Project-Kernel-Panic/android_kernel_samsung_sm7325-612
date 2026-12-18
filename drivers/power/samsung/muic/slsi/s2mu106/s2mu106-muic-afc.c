@@ -688,6 +688,7 @@ static void s2mu106_hv_muic_set_ready(struct s2mu106_muic_data* muic_data)
 		if (muic_pdata->hv_state == HV_STATE_FAST_CHARGE_ADAPTOR) {
 			muic_core_hv_state_manager(muic_pdata, HV_TRANS_FAST_CHARGE_REOPEN);
 		}
+		fallthrough;
 	default:
 		break;
 	}

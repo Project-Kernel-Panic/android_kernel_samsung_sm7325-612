@@ -1757,6 +1757,7 @@ static int s2mu106_chg_set_property(struct power_supply *psy,
 			switch (charger->charge_mode) {
 			case SEC_BAT_CHG_MODE_BUCK_OFF:
 				buck_state = DISABLE;
+				fallthrough;
 			case SEC_BAT_CHG_MODE_CHARGING_OFF:
 				charger->is_charging = false;
 				break;

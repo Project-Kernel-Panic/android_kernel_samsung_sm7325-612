@@ -37,7 +37,7 @@ config MUIC_SM5714
 
 config MUIC_SUPPORT_PDIC
 	bool "MUIC PDIC support"
-	depends on MUIC_SM5714
+	depends on MUIC_SM5714 || MUIC_S2MU106
 
 config PDIC_NOTIFIER
 	tristate "PDIC notifier"

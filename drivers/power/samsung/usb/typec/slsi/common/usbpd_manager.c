@@ -2155,9 +2155,11 @@ static int usbpd_manager_get_property(struct power_supply *psy,
 #if IS_ENABLED(CONFIG_S2MU106_TYPEC_WATER)
 			(*val).intval = PDIC_OPS_FUNC(ops_dry_check, pd_data);
 #endif
+			break;
 		default:
 			break;
 		}
+		break;
 	default:
 		return -EINVAL;
 	}
@@ -2203,6 +2205,7 @@ static int usbpd_manager_set_property(struct power_supply *psy,
 		default:
 			break;
 		}
+		break;
 	default:
 		return -EINVAL;
 	}
