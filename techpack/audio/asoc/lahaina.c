@@ -41,12 +41,39 @@
 #include "codecs/wcd938x/wcd938x.h"
 #include "codecs/wcd937x/wcd937x.h"
 #include "codecs/bolero/bolero-cdc.h"
+#if IS_ENABLED(CONFIG_SND_SOC_TFA9874)
+#include <linux/i2c.h>	/* of_find_i2c_device_by_node(), TFA98xx DAI names */
+#endif
 #include <bindings/audio-codec-port-types.h>
 #include "codecs/bolero/wsa-macro.h"
 #include "lahaina-port-config.h"
 #include "msm_dailink.h"
 #include "msm_common.h"
 #include "sec_wcd_sysfs_cb.h"
+#if IS_ENABLED(CONFIG_SND_SOC_CIRRUS_AMP)
+#include <sound/cirrus/big_data.h>
+#include <sound/samsung/bigdata_cirrus_sysfs_cb.h>
+#define CLK_SRC_SCLK 0
+#define CS35L41_MONO 0x11
+#define CS35L41_STEREO 0x12
+static u32 codec_conf;
+static struct snd_soc_codec_conf cs35l41_mono_conf[] = {
+	{
+		.dlc.name = "cs35l41.18-0040",
+		.name_prefix = "Mono",
+	},
+};
+static struct snd_soc_codec_conf cs35l41_stereo_conf[] = {
+	{
+		.dlc.name = "cs35l41.18-0040",
+		.name_prefix = "Right",
+	},
+	{
+		.dlc.name = "cs35l41.18-0041",
+		.name_prefix = "Left",
+	},
+};
+#endif
 #include <trace/hooks/sound.h>
 
 #define DRV_NAME "lahaina-asoc-snd"
@@ -585,7 +612,7 @@ static struct tdm_dev_config quat_tdm_dev_config[MAX_PATH][TDM_PORT_MAX] = {
 		{ {0xFFFF} }, /* RX_7 */
 	},
 	{
-		{ {0,   4, 0xFFFF} }, /* TX_0 */
+		{ {0,   4, 8, 12, 0xFFFF} }, /* TX_0 (a73xq Cirrus stereo IV) */
 		{ {8,  12, 0xFFFF} }, /* TX_1 */
 		{ {16, 20, 0xFFFF} }, /* TX_2 */
 		{ {24, 28, 0xFFFF} }, /* TX_3 */
@@ -4911,7 +4938,7 @@ static int lahaina_tdm_snd_hw_params(struct snd_pcm_substream *substream,
 
 	if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK) {
 		/*2 slot config - bits 0 and 1 set for the first two slots */
-		slot_mask = 0x0000FFFF >> (16 - slots);
+		slot_mask = 0xFFFFFFFF >> (32 - channels);
 
 		pr_debug("%s: tdm rx slot_width %d slots %d slot_mask %x\n",
 			__func__, slot_width, slots, slot_mask);
@@ -4935,7 +4962,7 @@ static int lahaina_tdm_snd_hw_params(struct snd_pcm_substream *substream,
 		}
 	} else if (substream->stream == SNDRV_PCM_STREAM_CAPTURE) {
 		/*2 slot config - bits 0 and 1 set for the first two slots */
-		slot_mask = 0x0000FFFF >> (16 - slots);
+		slot_mask = 0xFFFFFFFF >> (32 - channels);
 
 		pr_debug("%s: tdm tx slot_width %d slots %d slot_mask %x\n",
 			__func__, slot_width, slots, slot_mask);
@@ -4966,10 +4993,32 @@ static int lahaina_tdm_snd_hw_params(struct snd_pcm_substream *substream,
 
 	rate = params_rate(params);
 	clk_freq = rate * slot_width * slots;
+	pr_info("%s: a73xq tdm dai=0x%x stream=%d ch=%d slots=%d mask=0x%x rate=%u clk=%u\n",
+		__func__, cpu_dai->id, substream->stream, channels, slots, slot_mask, rate, clk_freq);
 	ret = snd_soc_dai_set_sysclk(cpu_dai, 0, clk_freq, SND_SOC_CLOCK_OUT);
 	if (ret < 0)
 		pr_err("%s: failed to set tdm clk, err:%d\n",
 			__func__, ret);
+#if IS_ENABLED(CONFIG_SND_SOC_CIRRUS_AMP)
+	{
+		struct snd_soc_dai *a73_codec_dai;
+		int a73_i, a73_ret;
+		for_each_rtd_codec_dais(rtd, a73_i, a73_codec_dai) {
+			a73_ret = snd_soc_dai_set_sysclk(a73_codec_dai, 0,
+					clk_freq, SND_SOC_CLOCK_IN);
+			if (a73_ret < 0 && a73_ret != -ENOTSUPP) {
+				pr_err("%s: failed to set codec tdm clk, err:%d\n",
+					__func__, a73_ret);
+				ret = a73_ret;
+			}
+			a73_ret = snd_soc_component_set_sysclk(a73_codec_dai->component,
+					CLK_SRC_SCLK, 0, clk_freq, SND_SOC_CLOCK_IN);
+			if (a73_ret < 0 && a73_ret != -ENOTSUPP)
+				pr_err("%s: failed to set codec comp sysclk, err:%d\n",
+					__func__, a73_ret);
+		}
+	}
+#endif
 
 end:
 	return ret;
@@ -5822,6 +5871,57 @@ static int msm_dmic_event(struct snd_soc_dapm_widget *w,
 	return 0;
 }
 
+#if IS_ENABLED(CONFIG_SND_SOC_CIRRUS_AMP)
+static int cirrus_amp_0_speaker(struct snd_soc_dapm_widget *w,
+			  struct snd_kcontrol *kcontrol, int event)
+{
+	if (event == SND_SOC_DAPM_PRE_PMD)
+		cirrus_bd_store_values("_0");
+	return 0;
+}
+static int cirrus_amp_1_speaker(struct snd_soc_dapm_widget *w,
+			  struct snd_kcontrol *kcontrol, int event)
+{
+	if (event == SND_SOC_DAPM_PRE_PMD)
+		cirrus_bd_store_values("_1");
+	return 0;
+}
+static int lahaina_tdm_cirrus_init(struct snd_soc_pcm_runtime *rtd)
+{
+	struct snd_soc_dai *right_dai = snd_soc_rtd_to_codec(rtd, 0);
+	struct snd_soc_dai *left_dai = (rtd->dai_link->num_codecs > 1) ?
+		snd_soc_rtd_to_codec(rtd, 1) : NULL;
+	if (left_dai) {
+		struct snd_soc_dapm_context *left_dapm =
+			snd_soc_component_get_dapm(left_dai->component);
+		snd_soc_dapm_ignore_suspend(left_dapm, "AMP Capture");
+		snd_soc_dapm_ignore_suspend(left_dapm, "AMP Playback");
+		snd_soc_dapm_ignore_suspend(left_dapm, "AMP SPK");
+		snd_soc_dapm_ignore_suspend(left_dapm, "VP");
+		snd_soc_dapm_ignore_suspend(left_dapm, "VBST");
+		snd_soc_dapm_ignore_suspend(left_dapm, "ISENSE");
+		snd_soc_dapm_ignore_suspend(left_dapm, "VSENSE");
+		snd_soc_dapm_ignore_suspend(left_dapm, "TEMP");
+		snd_soc_dapm_sync(left_dapm);
+	}
+	if (right_dai) {
+		struct snd_soc_dapm_context *right_dapm =
+			snd_soc_component_get_dapm(right_dai->component);
+		snd_soc_dapm_ignore_suspend(right_dapm, "AMP Capture");
+		snd_soc_dapm_ignore_suspend(right_dapm, "AMP Playback");
+		snd_soc_dapm_ignore_suspend(right_dapm, "AMP SPK");
+		snd_soc_dapm_ignore_suspend(right_dapm, "VP");
+		snd_soc_dapm_ignore_suspend(right_dapm, "VBST");
+		snd_soc_dapm_ignore_suspend(right_dapm, "ISENSE");
+		snd_soc_dapm_ignore_suspend(right_dapm, "VSENSE");
+		snd_soc_dapm_ignore_suspend(right_dapm, "TEMP");
+		snd_soc_dapm_sync(right_dapm);
+		register_cirrus_bigdata_cb(right_dai->component);
+	}
+	return 0;
+}
+#endif
+
 static const struct snd_soc_dapm_widget msm_int_dapm_widgets[] = {
 	SND_SOC_DAPM_MIC("Analog Mic1", NULL),
 	SND_SOC_DAPM_MIC("Analog Mic2", NULL),
@@ -5836,6 +5936,10 @@ static const struct snd_soc_dapm_widget msm_int_dapm_widgets[] = {
 	SND_SOC_DAPM_MIC("Digital Mic5", msm_dmic_event),
 	SND_SOC_DAPM_MIC("Digital Mic6", NULL),
 	SND_SOC_DAPM_MIC("Digital Mic7", NULL),
+#if IS_ENABLED(CONFIG_SND_SOC_CIRRUS_AMP)
+	SND_SOC_DAPM_SPK("AMP0 SPK", cirrus_amp_0_speaker),
+	SND_SOC_DAPM_SPK("AMP1 SPK", cirrus_amp_1_speaker),
+#endif
 };
 
 static int msm_wcn_init(struct snd_soc_pcm_runtime *rtd)
@@ -6726,6 +6830,11 @@ static struct snd_soc_dai_link msm_common_be_dai_links[] = {
 		.ops = &lahaina_tdm_be_ops,
 		.ignore_suspend = 1,
 		.ignore_pmdown_time = 1,
+#if IS_ENABLED(CONFIG_SND_SOC_CS35L41)
+		.init = &lahaina_tdm_cirrus_init,
+		.dai_fmt = SND_SOC_DAIFMT_DSP_A | SND_SOC_DAIFMT_CBS_CFS |
+			   SND_SOC_DAIFMT_IB_NF,
+#endif
 		SND_SOC_DAILINK_REG(quat_tdm_rx_0),
 	},
 	{
@@ -6737,6 +6846,10 @@ static struct snd_soc_dai_link msm_common_be_dai_links[] = {
 		.be_hw_params_fixup = msm_be_hw_params_fixup,
 		.ops = &lahaina_tdm_be_ops,
 		.ignore_suspend = 1,
+#if IS_ENABLED(CONFIG_SND_SOC_CS35L41)
+		.dai_fmt = SND_SOC_DAIFMT_DSP_A | SND_SOC_DAIFMT_CBS_CFS |
+			   SND_SOC_DAIFMT_IB_NF,
+#endif
 		SND_SOC_DAILINK_REG(quat_tdm_tx_0),
 	},
 	{
@@ -6898,7 +7011,7 @@ static struct snd_soc_dai_link ext_disp_be_dai_link[] = {
 	},
 };
 
-#if IS_ENABLED(CONFIG_SND_SOC_TAS256x)
+#if IS_ENABLED(CONFIG_SND_SOC_TAS256x) && !IS_ENABLED(CONFIG_SEC_M52XQ_PROJECT) && !IS_ENABLED(CONFIG_SEC_A73XQ_PROJECT)
 /* exported by tas256x_dlkm (bigdata_tas_sysfs_cb.c): feeds /sys/class/audio/amp */
 void register_tas25xx_bigdata_cb(struct snd_soc_component *component);
 
@@ -7016,7 +7129,7 @@ static struct snd_soc_dai_link msm_mi2s_be_dai_links[] = {
 		.dpcm_playback = 1,
 		.id = MSM_BACKEND_DAI_QUINARY_MI2S_RX,
 		.be_hw_params_fixup = msm_be_hw_params_fixup,
-#if IS_ENABLED(CONFIG_SND_SOC_TAS256x)
+#if IS_ENABLED(CONFIG_SND_SOC_TAS256x) && !IS_ENABLED(CONFIG_SEC_M52XQ_PROJECT) && !IS_ENABLED(CONFIG_SEC_A73XQ_PROJECT)
 		.init = &lahaina_tas256x_init,
 #endif
 		.ops = &msm_mi2s_be_ops,
@@ -7447,6 +7560,100 @@ static struct snd_soc_dai_link msm_lahaina_dai_links[
 			ARRAY_SIZE(msm_wcn_be_dai_links) +
 			ARRAY_SIZE(msm_afe_rxtx_lb_be_dai_link) +
 			ARRAY_SIZE(msm_wcn_btfm_be_dai_links)];
+
+#if IS_ENABLED(CONFIG_SND_SOC_TFA9874)
+/*
+ * m52xq: one NXP TFA98xx smart amplifier on QUIN MI2S (i2c 18 @ 0x34).
+ * The card's DT lists it in asoc-codec-names; select it at runtime so the
+ * same kernel still works on boards without it, and build the DAI name from
+ * the real i2c bus number.
+ */
+static bool msm_tfa98xx_codec_available(struct device *dev,
+				const struct snd_soc_dai_link_component *codec)
+{
+	struct device_node *np;
+	bool available;
+	int index;
+
+	if (codec->of_node)
+		return of_device_is_available(codec->of_node);
+	if (!codec->name)
+		return false;
+
+	index = of_property_match_string(dev->of_node, "asoc-codec-names",
+					 codec->name);
+	if (index < 0)
+		return false;
+	np = of_parse_phandle(dev->of_node, "asoc-codec", index);
+	if (!np)
+		return false;
+	available = of_device_is_available(np);
+	of_node_put(np);
+
+	return available;
+}
+
+static struct snd_soc_dai_link_component m52xq_tfa98xx_codec[] = {
+	COMP_CODEC("m52xq-tfa98xx", "tfa98xx-aif-1-34"),
+};
+
+static void msm_tfa98xx_select_dai_links(struct snd_soc_card *card)
+{
+	struct snd_soc_dai_link *dai_link = card->dai_link;
+	bool m52xq_amp;
+	int i;
+
+	m52xq_amp = msm_tfa98xx_codec_available(card->dev,
+					       &m52xq_tfa98xx_codec[0]);
+	for (i = 0; i < card->num_links; i++) {
+		if (m52xq_amp &&
+		    (dai_link[i].id == MSM_BACKEND_DAI_QUINARY_MI2S_RX ||
+		     dai_link[i].id == MSM_BACKEND_DAI_QUINARY_MI2S_TX)) {
+			dai_link[i].codecs = m52xq_tfa98xx_codec;
+			dai_link[i].num_codecs = ARRAY_SIZE(m52xq_tfa98xx_codec);
+			dev_info(card->dev, "%s: TFA98xx amplifier on %s\n",
+				 __func__, dai_link[i].name);
+		}
+	}
+}
+
+static char m52xq_tfa98xx_dai_name[32];
+
+static int msm_tfa98xx_fixup_dai_names(struct snd_soc_card *card)
+{
+	struct snd_soc_dai_link *dai_link = card->dai_link;
+	struct snd_soc_dai_link_component *codec;
+	struct i2c_client *client;
+	char *buf;
+	int i, j;
+
+	for (i = 0; i < card->num_links; i++) {
+		for_each_link_codecs((&dai_link[i]), j, codec) {
+			if (!codec->of_node)
+				continue;
+			if (codec->of_node != m52xq_tfa98xx_codec[0].of_node)
+				continue;
+			client = of_find_i2c_device_by_node(codec->of_node);
+			if (!client) {
+				dev_dbg(card->dev, "%s: no i2c device for %pOF yet\n",
+					__func__, codec->of_node);
+				return -EPROBE_DEFER;
+			}
+			buf = m52xq_tfa98xx_dai_name;
+			snprintf(buf, sizeof(m52xq_tfa98xx_dai_name),
+				 "tfa98xx-aif-%x-%x", client->adapter->nr,
+				 client->addr);
+			put_device(&client->dev);
+			codec->dai_name = buf;
+			m52xq_tfa98xx_codec[0].dai_name = buf;
+			dev_dbg(card->dev, "%s: %s codec dai %s\n", __func__,
+				dai_link[i].name, codec->dai_name);
+		}
+	}
+
+	return 0;
+}
+#endif /* CONFIG_SND_SOC_TFA9874 */
 
 static int msm_populate_dai_link_component_of_node(
 					struct snd_soc_card *card)
@@ -8016,6 +8223,10 @@ static int msm_rx_tx_codec_init(struct snd_soc_pcm_runtime *rtd)
 	snd_soc_dapm_ignore_suspend(dapm, "Digital Mic5");
 	snd_soc_dapm_ignore_suspend(dapm, "Digital Mic6");
 	snd_soc_dapm_ignore_suspend(dapm, "Digital Mic7");
+#if IS_ENABLED(CONFIG_SND_SOC_CIRRUS_AMP)
+	snd_soc_dapm_ignore_suspend(dapm, "AMP0 SPK");
+	snd_soc_dapm_ignore_suspend(dapm, "AMP1 SPK");
+#endif
 
 	snd_soc_dapm_ignore_suspend(dapm, "Analog Mic1");
 	snd_soc_dapm_ignore_suspend(dapm, "Analog Mic2");
@@ -8138,6 +8349,11 @@ done:
 	codec_reg_done = true;
 	msm_common_dai_link_init(rtd);
 	pr_err("%s : codec_reg_done = true \n",__func__);
+
+#if IS_ENABLED(CONFIG_SND_SOC_CIRRUS_AMP)
+	if (pdata->wcd_disabled)
+		return 0;
+#endif
 
 	mbhc_calibration = def_wcd_mbhc_cal(component);
 	if (!mbhc_calibration)
@@ -8572,13 +8788,39 @@ static int msm_asoc_machine_probe(struct platform_device *pdev)
 		goto err;
 	}
 
+#if IS_ENABLED(CONFIG_SND_SOC_TFA9874)
+	msm_tfa98xx_select_dai_links(card);
+#endif
+
 	ret = msm_populate_dai_link_component_of_node(card);
 	if (ret) {
 		ret = -EPROBE_DEFER;
 		goto err;
 	}
 
+#if IS_ENABLED(CONFIG_SND_SOC_TFA9874)
+	ret = msm_tfa98xx_fixup_dai_names(card);
+	if (ret)
+		goto err;
+#endif
 
+#if IS_ENABLED(CONFIG_SND_SOC_CIRRUS_AMP)
+	if (of_property_read_u32(pdev->dev.of_node, "qcom,codec-conf", &codec_conf))
+		codec_conf = 0;
+	dev_info(&pdev->dev, "%s: codec_conf=0x%x\n", __func__, codec_conf);
+	switch (codec_conf) {
+	case CS35L41_MONO:
+		card->codec_conf = cs35l41_mono_conf;
+		card->num_configs = ARRAY_SIZE(cs35l41_mono_conf);
+		break;
+	case CS35L41_STEREO:
+		card->codec_conf = cs35l41_stereo_conf;
+		card->num_configs = ARRAY_SIZE(cs35l41_stereo_conf);
+		break;
+	default:
+		break;
+	}
+#endif
 	ret = devm_snd_soc_register_card(&pdev->dev, card);
 	if (ret == -EPROBE_DEFER) {
 		pr_err("%s: devm_snd_soc_register_card -EPROBE_DEFER\n",__func__);

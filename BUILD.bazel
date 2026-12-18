@@ -3505,6 +3505,20 @@ _SM7325_M52XQ_A73XQ_DRIVER_MODULE_OUTS = [
     "drivers/input/touchscreen/samsung/synaptics_ts.ko",
 ]
 
+_SM7325_M52XQ_EXTRA_MODULE_OUTS = _SM7325_M52XQ_A73XQ_DRIVER_MODULE_OUTS + [
+    "drivers/sensors/a96t3x6.ko",
+    "drivers/sensors/a96t3x6_sub.ko",
+    "drivers/sensors/m52/adsp_factory_module.ko",
+    "techpack/audio/asoc/codecs/tfa9874/tfa98xx_dlkm.ko",
+]
+
+_SM7325_A73XQ_EXTRA_MODULE_OUTS = _SM7325_M52XQ_A73XQ_DRIVER_MODULE_OUTS + [
+    "drivers/sensors/a73/adsp_factory_dlkm.ko",
+    "techpack/audio/asoc/codecs/cirrus_a73/snd-soc-wm-adsp.ko",
+    "techpack/audio/asoc/codecs/cirrus_a73/snd-soc-cirrus-amp.ko",
+    "techpack/audio/asoc/codecs/cirrus_a73/snd-soc-cs35l41-i2c.ko",
+]
+
 define_sm7325_kernel(
     name = "a52sxq",
     defconfig_fragments = ["arch/arm64/configs/vendor/a52sxq.config"],
@@ -3518,7 +3532,8 @@ define_sm7325_kernel(
     defconfig_fragments = ["arch/arm64/configs/vendor/m52xq.config"],
     dtb = "vendor/qcom/sm7325-samsung-m52xq.dtb",
     dtbo_overlay = "vendor/qcom/sm7325-samsung-m52xq-overlay.dtbo",
-    effective_dtb = "vendor/qcom/sm7325-samsung-m52xq-effective.dtb",    extra_module_outs = _SM7325_M52XQ_A73XQ_DRIVER_MODULE_OUTS,
+    effective_dtb = "vendor/qcom/sm7325-samsung-m52xq-effective.dtb",
+    extra_module_outs = _SM7325_M52XQ_EXTRA_MODULE_OUTS,
 )
 
 define_sm7325_kernel(
@@ -3526,5 +3541,6 @@ define_sm7325_kernel(
     defconfig_fragments = ["arch/arm64/configs/vendor/a73xq.config"],
     dtb = "vendor/qcom/sm7325-samsung-a73xq.dtb",
     dtbo_overlay = "vendor/qcom/sm7325-samsung-a73xq-overlay.dtbo",
-    effective_dtb = "vendor/qcom/sm7325-samsung-a73xq-effective.dtb",    extra_module_outs = _SM7325_M52XQ_A73XQ_DRIVER_MODULE_OUTS,
+    effective_dtb = "vendor/qcom/sm7325-samsung-a73xq-effective.dtb",
+    extra_module_outs = _SM7325_A73XQ_EXTRA_MODULE_OUTS,
 )

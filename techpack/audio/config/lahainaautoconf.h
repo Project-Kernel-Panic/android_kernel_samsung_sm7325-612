@@ -50,3 +50,17 @@
 #define CONFIG_TAS25XX_ALGO 1
 /* a52sxq (Samsung): q6audio-adaptation platform (controls hard-coded in the audio HAL) */
 #define CONFIG_SEC_SND_ADAPTATION 1
+
+/* a73xq (Samsung): Cirrus Logic CS35L41 stereo smart amps on QUAT TDM (board-gated) */
+#ifdef CONFIG_SEC_A73XQ_PROJECT
+#define CONFIG_SND_SOC_WM_ADSP 1
+#define CONFIG_SND_SOC_CIRRUS_AMP 1
+#define CONFIG_SND_SOC_CS35L41 1
+#define CONFIG_SND_SOC_CS35L41_I2C 1
+#define CONFIG_SEC_SND_USB_HEADSET_ONLY 1
+#endif
+
+/* m52xq (Samsung): NXP TFA98xx/TFADSP on ADSP (board-gated) */
+#ifdef CONFIG_SEC_M52XQ_PROJECT
+#define CONFIG_SND_SOC_TFA9874 1
+#endif

@@ -33,6 +33,15 @@ static int32_t tas_smartamp_algo_callback(uint32_t opcode, uint32_t *payload,
 					uint32_t payload_size);
 #endif /*CONFIG_TAS25XX_ALGO*/
 
+#if IS_ENABLED(CONFIG_SND_SOC_TFA9874)
+/*
+ * m52xq: NXP TFA98xx amplifiers whose speaker protection runs on the ADSP
+ * as the TFADSP AFE module. The header has the module/param ids, the AFE
+ * port and the prototypes of the send_tfa_cal_*() helpers below.
+ */
+#include "../asoc/codecs/tfa9874/inc/tfa_platform_interface_definition.h"
+#endif /* CONFIG_SND_SOC_TFA9874 */
+
 #define WAKELOCK_TIMEOUT	5000
 #define AFE_CLK_TOKEN	1024
 #define AFE_NOWAIT_TOKEN	2048
@@ -283,6 +292,11 @@ struct afe_ctl {
 	uint32_t cps_ch_mask;
 	struct afe_cps_hw_intf_cfg *cps_config;
 	int lsm_afe_ports[MAX_LSM_SESSIONS];
+#if IS_ENABLED(CONFIG_SND_SOC_TFA9874)
+	/* shared buffer for TFADSP messages, and "a get_param is pending" */
+	struct rtac_cal_block_data tfa_cal;
+	atomic_t tfa_state;
+#endif /* CONFIG_SND_SOC_TFA9874 */
 };
 
 struct afe_clkinfo_per_port {
@@ -1116,6 +1130,14 @@ static int32_t afe_callback(struct apr_client_data *data, void *priv)
 		return -EINVAL;
 	}
 	if (data->opcode == RESET_EVENTS) {
+#if IS_ENABLED(CONFIG_SND_SOC_TFA9874)
+		/*
+		 * The restarted ADSP has no mapping for the TFADSP buffer
+		 * any more: map it again on the next send_tfa_cal_apr().
+		 */
+		this_afe.tfa_cal.map_data.map_handle = 0;
+		atomic_set(&this_afe.tfa_state, 0);
+#endif /* CONFIG_SND_SOC_TFA9874 */
 		pr_debug("%s: reset event = %d %d apr[%pK]\n",
 			__func__,
 			data->reset_event, data->reset_proc, this_afe.apr);
@@ -1195,6 +1217,26 @@ static int32_t afe_callback(struct apr_client_data *data, void *priv)
 		if (rtac_make_afe_callback(data->payload,
 					   data->payload_size))
 			return 0;
+
+#if IS_ENABLED(CONFIG_SND_SOC_TFA9874)
+		/*
+		 * Status-only answer to the get_param of send_tfa_cal_apr():
+		 * the data itself is in the shared buffer.
+		 */
+		if (atomic_read(&this_afe.tfa_state) == 1 &&
+		    data->payload_size == sizeof(uint32_t)) {
+			atomic_set(&this_afe.status, payload[0]);
+			if (payload[0])
+				atomic_set(&this_afe.state, -1);
+			else
+				atomic_set(&this_afe.state, 0);
+
+			atomic_set(&this_afe.tfa_state, 0);
+			wake_up(&this_afe.wait[data->token]);
+
+			return 0;
+		}
+#endif /* CONFIG_SND_SOC_TFA9874 */
 
 		if (data->opcode == AFE_PORT_CMDRSP_GET_PARAM_V3)
 			param_id_pos = 4;
@@ -2602,6 +2644,15 @@ static int afe_spk_prot_prepare(int src_port, int dst_port, int param_id,
 	case AFE_PARAM_ID_SP_V2_EX_VI_FTM_CFG:
 		param_info.module_id = AFE_MODULE_SPEAKER_PROTECTION_V2_EX_VI;
 		break;
+#if IS_ENABLED(CONFIG_SND_SOC_TFA9874)
+	case AFE_PARAM_ID_TFADSP_RX_CFG:
+	case AFE_PARAM_ID_TFADSP_RX_SET_BYPASS:
+		param_info.module_id = AFE_MODULE_ID_TFADSP_RX;
+		break;
+	case AFE_PARAM_ID_TFADSP_TX_SET_ENABLE:
+		param_info.module_id = AFE_MODULE_ID_TFADSP_TX;
+		break;
+#endif /* CONFIG_SND_SOC_TFA9874 */
 	case AFE_PARAM_ID_SP_V4_VI_CHANNEL_MAP_CFG:
 	case AFE_PARAM_ID_SP_V4_VI_OP_MODE_CFG:
 	case AFE_PARAM_ID_SP_V4_VI_R0T0_CFG:
@@ -4023,6 +4074,203 @@ done:
 	kfree(packed_param_data);
 	return ret;
 }
+
+
+#if IS_ENABLED(CONFIG_SND_SOC_TFA9874)
+/*
+ * TFADSP message interface of the tfa98xx driver, from the 5.4 taoyao q6afe.c.
+ * 6.12 changes: the ION buffer handle is map_data.mem_handle (5.4: dma_buf).
+ */
+static DEFINE_MUTEX(tfa_cal_lock);
+
+int send_tfa_cal_apr(void *buf, int cmd_size, bool bRead)
+{
+	int32_t result = 0, port_id = AFE_PORT_ID_TFADSP_RX;
+	uint32_t port_index = 0, payload_size = 0;
+	size_t len;
+	struct rtac_cal_block_data *tfa_cal = &(this_afe.tfa_cal);
+	struct mem_mapping_hdr mem_hdr;
+	struct param_hdr_v3 param_hdr;
+
+	pr_debug("%s\n", __func__);
+
+	memset(&mem_hdr, 0x00, sizeof(mem_hdr));
+	memset(&param_hdr, 0x00, sizeof(param_hdr));
+
+	mutex_lock(&tfa_cal_lock);
+
+	if (!tfa_cal->map_data.mem_handle) {
+		/*Minimal chunk size is 4K*/
+		tfa_cal->map_data.map_size = SZ_4K;
+		result = msm_audio_ion_alloc(&(tfa_cal->map_data.mem_handle),
+				tfa_cal->map_data.map_size,
+				&(tfa_cal->cal_data.paddr),
+				&len, &(tfa_cal->cal_data.kvaddr));
+		if (result < 0) {
+			pr_err("%s: allocate buffer failed! ret = %d\n",
+				__func__, result);
+			goto err;
+		}
+		pr_debug("%s: paddr 0x%pK, kvaddr 0x%pK, map_size 0x%x\n",
+			__func__, &tfa_cal->cal_data.paddr,
+			tfa_cal->cal_data.kvaddr, tfa_cal->map_data.map_size);
+	}
+
+	if (tfa_cal->map_data.map_handle == 0) {
+		result = afe_map_rtac_block(tfa_cal);
+		if (result < 0) {
+			pr_err("%s: map buffer failed! ret = %d\n",
+				__func__, result);
+			goto err;
+		}
+	}
+
+	port_index = q6audio_get_port_index(port_id);
+	if (port_index >= AFE_MAX_PORTS) {
+		pr_err("%s: Invalid AFE port = 0x%x\n", __func__, port_id);
+		result = -EINVAL;
+		goto err;
+	}
+
+	if (cmd_size < 0 || cmd_size > (SZ_4K - sizeof(struct param_hdr_v3))) {
+		pr_err("%s: Invalid payload size = %d\n", __func__, cmd_size);
+		result = -EINVAL;
+		goto err;
+	}
+
+	/* Pack message header with data */
+	param_hdr.module_id = AFE_MODULE_ID_TFADSP_RX;
+	param_hdr.instance_id = INSTANCE_ID_0;
+	param_hdr.param_size = cmd_size;
+
+	if (!bRead) {
+		param_hdr.param_id = AFE_PARAM_ID_TFADSP_RX_CFG;
+		q6common_pack_pp_params(tfa_cal->cal_data.kvaddr, &param_hdr,
+					buf, &payload_size);
+		tfa_cal->cal_data.size = payload_size;
+	} else {
+		param_hdr.param_id = AFE_PARAM_ID_TFADSP_RX_GET_RESULT;
+		tfa_cal->cal_data.size = cmd_size + sizeof(struct param_hdr_v3);
+	}
+
+	/*Send/Get package to/from ADSP*/
+	mem_hdr.data_payload_addr_lsw =
+		lower_32_bits(tfa_cal->cal_data.paddr);
+	mem_hdr.data_payload_addr_msw =
+		msm_audio_populate_upper_32_bits(tfa_cal->cal_data.paddr);
+	mem_hdr.mem_map_handle = tfa_cal->map_data.map_handle;
+
+	pr_debug("%s: Sending tfa_cal port = 0x%x, cal size = %zd, cal addr = 0x%pK\n",
+		__func__, port_id, tfa_cal->cal_data.size,
+		&tfa_cal->cal_data.paddr);
+
+	result = afe_q6_interface_prepare();
+	if (result != 0) {
+		pr_err("%s: Q6 interface prepare failed %d\n", __func__, result);
+		goto err;
+	}
+
+	if (!bRead) {
+		if (q6common_is_instance_id_supported())
+			result = q6afe_set_params_v3(port_id, port_index,
+						     &mem_hdr, NULL, payload_size);
+		else
+			result = q6afe_set_params_v2(port_id, port_index,
+						     &mem_hdr, NULL, payload_size);
+	} else {
+		int8_t *resp = (int8_t *)tfa_cal->cal_data.kvaddr;
+
+		atomic_set(&this_afe.tfa_state, 1);
+		if (q6common_is_instance_id_supported()) {
+			result = q6afe_get_params_v3(port_id, port_index,
+						     &mem_hdr, &param_hdr);
+			resp += sizeof(struct param_hdr_v3);
+		} else {
+			result = q6afe_get_params_v2(port_id, port_index,
+						     &mem_hdr, &param_hdr);
+			resp += sizeof(struct param_hdr_v1);
+		}
+
+		if (result) {
+			atomic_set(&this_afe.tfa_state, 0);
+			pr_err("%s: get response from port 0x%x failed %d\n",
+				__func__, port_id, result);
+			goto err;
+		}
+
+		/*Copy response data to command buffer*/
+		memcpy(buf, resp, cmd_size);
+	}
+
+err:
+	mutex_unlock(&tfa_cal_lock);
+	return result;
+}
+EXPORT_SYMBOL(send_tfa_cal_apr);
+
+void send_tfa_cal_unmap_memory(void)
+{
+	int result = 0;
+
+	mutex_lock(&tfa_cal_lock);
+	if (this_afe.tfa_cal.map_data.map_handle) {
+		result = afe_unmap_rtac_block(&this_afe.tfa_cal.map_data.map_handle);
+
+		/*Force to remap after unmap failed*/
+		if (result)
+			this_afe.tfa_cal.map_data.map_handle = 0;
+	}
+	mutex_unlock(&tfa_cal_lock);
+}
+EXPORT_SYMBOL(send_tfa_cal_unmap_memory);
+
+/*
+ * In-band TFADSP parameters (AFE_PARAM_ID_TFADSP_*): the full
+ * union afe_spkr_prot_config is sent, the message at its start.
+ */
+static int send_tfa_cal_param(int32_t port_id, int param_id, void *buf,
+			      int cmd_size, const char *what)
+{
+	union afe_spkr_prot_config afe_spk_config;
+
+	if (cmd_size < 0 || cmd_size > sizeof(afe_spk_config))
+		return -EINVAL;
+
+	memset(&afe_spk_config, 0, sizeof(afe_spk_config));
+	memcpy(&afe_spk_config, buf, cmd_size);
+
+	/* 5.4 only logged a failure and returned 0, kept */
+	if (afe_spk_prot_prepare(port_id, 0, param_id, &afe_spk_config,
+				 sizeof(afe_spk_config)))
+		pr_err("%s: %s failed\n", __func__, what);
+
+	return 0;
+}
+
+int send_tfa_cal_in_band(void *buf, int cmd_size)
+{
+	return send_tfa_cal_param(AFE_PORT_ID_TFADSP_RX,
+				  AFE_PARAM_ID_TFADSP_RX_CFG, buf, cmd_size,
+				  "AFE_PARAM_ID_TFADSP_RX_CFG");
+}
+EXPORT_SYMBOL(send_tfa_cal_in_band);
+
+int send_tfa_cal_set_bypass(void *buf, int cmd_size)
+{
+	return send_tfa_cal_param(AFE_PORT_ID_TFADSP_RX,
+				  AFE_PARAM_ID_TFADSP_RX_SET_BYPASS, buf,
+				  cmd_size, "AFE_PARAM_ID_TFADSP_RX_SET_BYPASS");
+}
+EXPORT_SYMBOL(send_tfa_cal_set_bypass);
+
+int send_tfa_cal_set_tx_enable(void *buf, int cmd_size)
+{
+	return send_tfa_cal_param(AFE_PORT_ID_TFADSP_TX,
+				  AFE_PARAM_ID_TFADSP_TX_SET_ENABLE, buf,
+				  cmd_size, "AFE_PARAM_ID_TFADSP_TX_SET_ENABLE");
+}
+EXPORT_SYMBOL(send_tfa_cal_set_tx_enable);
+#endif /* CONFIG_SND_SOC_TFA9874 */
 
 static int afe_init_cdc_reg_config(void)
 {
@@ -12600,6 +12848,10 @@ void afe_exit(void)
 	}
 
 	q6core_destroy_uevent_data(this_afe.uevent_data);
+
+#if IS_ENABLED(CONFIG_SND_SOC_TFA9874)
+	send_tfa_cal_unmap_memory();
+#endif /* CONFIG_SND_SOC_TFA9874 */
 
 	afe_delete_cal_data();
 

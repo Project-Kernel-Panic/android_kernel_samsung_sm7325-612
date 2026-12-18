@@ -30399,6 +30399,24 @@ static const struct snd_kcontrol_new proxy_rx_voice_mixer_controls[] = {
 	msm_routing_put_voice_mixer),
 };
 
+#if IS_ENABLED(CONFIG_SND_SOC_CIRRUS_AMP)
+/* a73xq (Samsung): CS35L41 earpiece/speaker on QUAT_TDM_RX_0 needs Voice/VoIP mixer */
+static const struct snd_kcontrol_new quat_tdm_rx_0_voice_mixer_controls[] = {
+	SOC_DOUBLE_EXT("Voip", SND_SOC_NOPM,
+	MSM_BACKEND_DAI_QUAT_TDM_RX_0,
+	MSM_FRONTEND_DAI_VOIP, 1, 0, msm_routing_get_voice_mixer,
+	msm_routing_put_voice_mixer),
+	SOC_DOUBLE_EXT("VoiceMMode1", SND_SOC_NOPM,
+	MSM_BACKEND_DAI_QUAT_TDM_RX_0,
+	MSM_FRONTEND_DAI_VOICEMMODE1, 1, 0, msm_routing_get_voice_mixer,
+	msm_routing_put_voice_mixer),
+	SOC_DOUBLE_EXT("VoiceMMode2", SND_SOC_NOPM,
+	MSM_BACKEND_DAI_QUAT_TDM_RX_0,
+	MSM_FRONTEND_DAI_VOICEMMODE2, 1, 0, msm_routing_get_voice_mixer,
+	msm_routing_put_voice_mixer),
+};
+#endif
+
 static const struct snd_kcontrol_new tx_voicemmode1_mixer_controls[] = {
 	SOC_DOUBLE_EXT("PRI_TX_MMode1", SND_SOC_NOPM,
 	MSM_BACKEND_DAI_PRI_I2S_TX,
@@ -34112,6 +34130,12 @@ static const struct snd_soc_dapm_widget msm_qdsp6_widgets[] = {
 			   SND_SOC_NOPM, 0, 0,
 			   wsa_cdc_dma_rx_0_voice_mixer_controls,
 			   ARRAY_SIZE(wsa_cdc_dma_rx_0_voice_mixer_controls)),
+#if IS_ENABLED(CONFIG_SND_SOC_CIRRUS_AMP)
+	SND_SOC_DAPM_MIXER("QUAT_TDM_RX_0_Voice Mixer",
+			   SND_SOC_NOPM, 0, 0,
+			   quat_tdm_rx_0_voice_mixer_controls,
+			   ARRAY_SIZE(quat_tdm_rx_0_voice_mixer_controls)),
+#endif
 	SND_SOC_DAPM_MIXER("PROXY_RX_Voice Mixer",
 			   SND_SOC_NOPM, 0, 0,
 			   proxy_rx_voice_mixer_controls,
@@ -37016,6 +37040,13 @@ static const struct snd_soc_dapm_route intercon[] = {
 
 	/* a52sxq: Samsung 5.4 route */
 	{"PROXY_RX_Voice Mixer", "Voip", "VOIP_DL"},
+#if IS_ENABLED(CONFIG_SND_SOC_CIRRUS_AMP)
+	/* a73xq (Samsung): VoIP and cellular voice routes to QUAT_TDM_RX_0 (CS35L41) */
+	{"QUAT_TDM_RX_0_Voice Mixer", "Voip", "VOIP_DL"},
+	{"QUAT_TDM_RX_0_Voice Mixer", "VoiceMMode1", "VOICEMMODE1_DL"},
+	{"QUAT_TDM_RX_0_Voice Mixer", "VoiceMMode2", "VOICEMMODE2_DL"},
+	{"QUAT_TDM_RX_0", NULL, "QUAT_TDM_RX_0_Voice Mixer"},
+#endif
 
 	{"RX_CDC_DMA_RX_0_Voice Mixer", "Voip", "VOIP_DL"},
 	{"RX_CDC_DMA_RX_0_Voice Mixer", "VoiceMMode1", "VOICEMMODE1_DL"},
