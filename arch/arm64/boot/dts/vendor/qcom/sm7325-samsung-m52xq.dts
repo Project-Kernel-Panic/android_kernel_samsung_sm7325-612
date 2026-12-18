@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Samsung Galaxy M52 5G (SM-M526B/BR, m52xq)
+ */
+
+/dts-v1/;
+
+#include "sm7325-samsung-common.dtsi"
+#include "sm7325-samsung-vibrator.dtsi"
+#include "sm7325-samsung-m52xq-touch.dtsi"
+#include "sm7325-samsung-m52xq-display.dtsi"
+#include "sm7325-samsung-audio-soc.dtsi"
+#include "sm7325-samsung-m52xq-audio.dtsi"
+#include "sm7325-samsung-m52xq-fingerprint.dtsi"
+#include "sm7325-samsung-m52xq-grip.dtsi"
+#include "sm7325-samsung-camera.dtsi"
+#include "sm7325-samsung-m52xq-camera-override.dtsi"
+#include "sm7325-samsung-m52xq-power.dtsi"
+
+/ {
+	model = "Samsung Galaxy M52 5G";
+	compatible = "samsung,m52xq", "qcom,sm7325", "qcom,yupik";
+};
+
+/* the phone's ADSP image is larger than the reference board's */
+&pil_adsp_mem {
+	reg = <0x0 0x84700000 0x0 0x4800000>;
+};
+
+/* Both reference-board carveouts lie inside Samsung's ADSP image. */
+&pil_cvp_mem {
+	status = "disabled";
+};
+
+/delete-node/ &video_mem;
+
+&reserved_memory {
+	pil_video_mem: cvp@8b200000 {
+		reg = <0x0 0x8b200000 0x0 0x500000>;
+		no-map;
+	};
+};
+
+&msm_vidc {
+	memory-region = <&pil_video_mem>;
+};
+
+&pm8350c_l12 {
+	regulator-min-microvolt = <1800000>;
+	regulator-max-microvolt = <1800000>;
+	qcom,init-voltage = <1800000>;
+	regulator-always-on;
+};
+
+&removed_mem {
+	reg = <0x0 0xc0000000 0x0 0x6a00000>;
+};
+
+&qseecom_mem {
+	size = <0x0 0x1c00000>;
+};
+
+&wpss_pas {
+	firmware-name = "wpss.mdt";
+};
+
+&tlmm {
+	qcom,gpios-reserved = <48 49 50 51 56 57 58 59>;
+};
+
+&pm8350c_l9 {
+	regulator-min-microvolt = <2960000>;
+	regulator-max-microvolt = <2960000>;
+};
+
+&pm8350c_l6 {
+	regulator-min-microvolt = <1800000>;
+	regulator-max-microvolt = <2960000>;
+};
+
+&sdc2_on {
+	sd-cd {
+		/delete-property/ bias-pull-up;
+		bias-disable;
+	};
+};
+
+&sdhc_2 {
+	/delete-property/ vdd-supply;
+	/delete-property/ qcom,vdd-voltage-level;
+	/delete-property/ qcom,vdd-current-level;
+	/delete-property/ vdd-io-supply;
+	/delete-property/ qcom,vdd-io-voltage-level;
+	/delete-property/ qcom,vdd-io-current-level;
+	/delete-property/ qcom,dll-hsr-list;
+
+	vmmc-supply = <&L9C>;
+	vqmmc-supply = <&L6C>;
+	no-1-8-v;
+	max-frequency = <50000000>;
+	status = "okay";
+};

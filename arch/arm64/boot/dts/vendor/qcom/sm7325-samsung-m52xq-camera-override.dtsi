@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Galaxy M52 5G (m52xq) camera board overrides on top of the SM7325 Samsung
+ * camera nodes. Data based on LineageOS SM7325 5.4 r05 DT
+ * (arch/arm64/boot/dts/samsung/m52/m52xq/m52xq_eur_open_w00_r05.dts).
+ */
+
+&cam_cci1 {
+	/delete-node/ qcom,cam-sensor3;
+	/delete-node/ qcom,eeprom@37;
+	/delete-node/ qcom,eeprom@50;
+
+	eeprom0: qcom,eeprom@58 {
+		cell-index = <0x0>;
+		reg = <0x58>;
+		compatible = "qcom,eeprom";
+		gpio-no-mux = <0x00>;
+		sensor-position = <0x00>;
+		rgltr-load-current = <0x30d40 0x30d40>;
+		rgltr-max-voltage = <0x2ab980 0x1b7740>;
+		rgltr-min-voltage = <0x2ab980 0x1b7740>;
+		qcom,cam-power-seq-delay = <0x02 0x02>;
+		qcom,cam-power-seq-cfg-val = <0x01 0x01>;
+		qcom,cam-power-seq-val = "cam_vaf", "cam_vio";
+		qcom,cam-power-seq-type = "sensor_vreg", "sensor_vreg";
+		sub-type = <0x02>;
+		cci-master = <0x01>;
+		cci-device = <0x01>;
+		sensor-mode = <0x00>;
+		slave-addr = <0xb0>;
+		rgltr-cntrl-support;
+		regulator-names = "cam_vaf", "cam_vio";
+		cam_vio-supply = <&s2mpb03_0_l3>;
+		cam_vaf-supply = <&s2mpb03_0_l7>;
+		i2c-freq-mode = <0x01>;
+	};
+};
+
+&sensor_rear_wide {
+	cam,ois = <0x00>;
+	/delete-property/ ois-src;
+};
+
+&sensor_rear_macro {
+	cam,ois = <0x01>;
+};
