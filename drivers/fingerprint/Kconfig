@@ -15,3 +15,13 @@ config SENSORS_ET7XX
 	bool "Egis ET7xx optical sensor"
 	default y
 	depends on SENSORS_FINGERPRINT
+
+config SENSORS_ET5XX
+	bool "Egis ET5XX / ET523 optical sensor"
+	default n
+	depends on SENSORS_FINGERPRINT
+
+config SENSORS_GW9558X
+	bool "Goodix GW9558X optical sensor"
+	default n
+	depends on SENSORS_FINGERPRINT
