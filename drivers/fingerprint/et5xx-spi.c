@@ -759,11 +759,10 @@ void et5xx_platformUninit(struct et5xx_data *etspi)
 static int et5xx_parse_dt(struct device *dev, struct et5xx_data *etspi)
 {
 	struct device_node *np = dev->of_node;
-	enum of_gpio_flags flags;
 	int retval = 0;
 	int gpio;
 
-	gpio = of_get_named_gpio_flags(np, "etspi-sleepPin", 0, &flags);
+	gpio = of_get_named_gpio(np, "etspi-sleepPin", 0);
 	if (gpio < 0) {
 		retval = gpio;
 		pr_err("fail to get sleepPin\n");
@@ -772,7 +771,7 @@ static int et5xx_parse_dt(struct device *dev, struct et5xx_data *etspi)
 		etspi->sleepPin = gpio;
 		pr_info("sleepPin=%d\n", etspi->sleepPin);
 	}
-	gpio = of_get_named_gpio_flags(np, "etspi-drdyPin",	0, &flags);
+	gpio = of_get_named_gpio(np, "etspi-drdyPin", 0);
 	if (gpio < 0) {
 		retval = gpio;
 		pr_err("fail to get drdyPin\n");
@@ -781,8 +780,7 @@ static int et5xx_parse_dt(struct device *dev, struct et5xx_data *etspi)
 		etspi->drdyPin = gpio;
 		pr_info("drdyPin=%d\n", etspi->drdyPin);
 	}
-	gpio = of_get_named_gpio_flags(np, "etspi-ldoPin",
-		0, &flags);
+	gpio = of_get_named_gpio(np, "etspi-ldoPin", 0);
 	if (gpio < 0) {
 		etspi->ldo_pin = 0;
 		pr_err("fail to get ldo_pin\n");
@@ -865,7 +863,7 @@ static const struct file_operations et5xx_fops = {
 	.compat_ioctl = et5xx_compat_ioctl,
 	.open = et5xx_open,
 	.release = et5xx_release,
-	.llseek = no_llseek,
+	.llseek = noop_llseek,
 	.poll = et5xx_fps_interrupt_poll
 };
 
