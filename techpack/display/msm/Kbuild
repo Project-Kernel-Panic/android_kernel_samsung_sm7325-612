@@ -331,11 +331,22 @@ msm_drm-y += samsung/PBA_BOOTING/ss_dsi_panel_PBA_BOOTING_fhd.o \
 ifeq ($(CONFIG_SEC_M52XQ_PROJECT),y)
 ccflags-y += -include $(DISPLAY_ROOT)/msm/samsung/m52xq_conf.h
 msm_drm-y += samsung/SW83109_BF067XMM/ss_dsi_panel_SW83109_BF067XMM.o \
-	samsung/SELF_DISPLAY/self_display_SW83109.o
+	samsung/S6E3FA9_AMB667UM36/ss_dsi_panel_S6E3FA9_AMB667UM36.o \
+	samsung/S6E3HAB_AMB667AN01/ss_dsi_panel_S6E3HAB_AMB667AN01.o \
+	samsung/MAFPC/ss_dsi_mafpc_HAB.o \
+	samsung/SELF_DISPLAY/self_display_SW83109.o \
+	samsung/SELF_DISPLAY/self_display_HAB_AMB667AN01.o
 endif
 ifeq ($(CONFIG_SEC_A73XQ_PROJECT),y)
 ccflags-y += -include $(DISPLAY_ROOT)/msm/samsung/a73xq_conf.h
 msm_drm-y += samsung/SW83109_BF067XMM_A73/ss_dsi_panel_SW83109_BF067XMM_A73.o \
-	samsung/SELF_DISPLAY/self_display_SW83109_A73.o
+	samsung/SW83109_WM6676Z21/ss_dsi_panel_SW83109_WM6676Z21.o \
+	samsung/S6E3HAB_AMB667AN01_A73/ss_dsi_panel_S6E3HAB_AMB667AN01_A73.o \
+	samsung/A73_S6E3FC3_AMB667BV01/A73_S6E3FC3_AMB667BV01_panel.o \
+	samsung/MAFPC/ss_dsi_mafpc_HAB.o \
+	samsung/SELF_DISPLAY/self_display_SW83109_A73.o \
+	samsung/SELF_DISPLAY/self_display_SW83109_WM6676Z21.o \
+	samsung/SELF_DISPLAY/self_display_HAB_AMB667AN01_A73.o \
+	samsung/SELF_DISPLAY/self_display_A73_S6E3FC3_AMB667BV01.o
 endif
 endif

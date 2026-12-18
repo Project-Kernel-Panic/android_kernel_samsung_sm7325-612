@@ -9953,13 +9953,33 @@ int samsung_panel_initialize(char *panel_string, unsigned int ndx)
 	else if (!strncmp(panel_string, "ss_dsi_panel_S6E3FC3_AMS646YD01_LO_FHD", strlen(panel_string)))
 		vdd->panel_func.samsung_panel_init = S6E3FC3_AMS646YD01_LO_FHD_init;
 #endif
+#if IS_ENABLED(CONFIG_PANEL_S6E3FA9_AMB667UM36_FHD) /* m52xq */
+	else if (!strncmp(panel_string, "ss_dsi_panel_S6E3FA9_AMB667UM36_FHD", strlen(panel_string)))
+		vdd->panel_func.samsung_panel_init = S6E3FA9_AMB667UM36_FHD_init;
+#endif
+#if IS_ENABLED(CONFIG_PANEL_S6E3HAB_AMB667AN01_FHD) /* m52xq */
+	else if (!strncmp(panel_string, "ss_dsi_panel_S6E3HAB_AMB667AN01_FHD", strlen(panel_string)))
+		vdd->panel_func.samsung_panel_init = S6E3HAB_AMB667AN01_FHD_init;
+#endif
 #if IS_ENABLED(CONFIG_PANEL_SW83109_BF067XMM_FHD) /* m52xq, panel directory from the 5.4 tree */
 	else if (!strncmp(panel_string, "ss_dsi_panel_SW83109_BF067XMM_FHD", strlen(panel_string)))
 		vdd->panel_func.samsung_panel_init = SW83109_BF067XMM_FHD_init;
 #endif
-#if IS_ENABLED(CONFIG_PANEL_SW83109_BF067XMM_A73_FHD) /* a73xq, panel directory from the 5.4 tree */
+#if IS_ENABLED(CONFIG_PANEL_SW83109_WM6676Z21_FHD) /* a73xq CSOT */
+	else if (!strncmp(panel_string, "ss_dsi_panel_SW83109_WM6676Z21_FHD", strlen(panel_string)))
+		vdd->panel_func.samsung_panel_init = SW83109_WM6676Z21_FHD_init;
+#endif
+#if IS_ENABLED(CONFIG_PANEL_SW83109_BF067XMM_A73_FHD) /* a73xq BOE */
 	else if (!strncmp(panel_string, "ss_dsi_panel_SW83109_BF067XMM_A73_FHD", strlen(panel_string)))
 		vdd->panel_func.samsung_panel_init = SW83109_BF067XMM_A73_FHD_init;
+#endif
+#if IS_ENABLED(CONFIG_PANEL_S6E3HAB_AMB667AN01_A73_FHD) /* a73xq SDC */
+	else if (!strncmp(panel_string, "ss_dsi_panel_S6E3HAB_AMB667AN01_A73_FHD", strlen(panel_string)))
+		vdd->panel_func.samsung_panel_init = S6E3HAB_AMB667AN01_A73_FHD_init;
+#endif
+#if IS_ENABLED(CONFIG_PANEL_A73_S6E3FC3_AMB667BV01_FHD) /* a73xq SDC 4th */
+	else if (!strncmp(panel_string, "A73_S6E3FC3_AMB667BV01", strlen(panel_string)))
+		vdd->panel_func.samsung_panel_init = A73_S6E3FC3_AMB667BV01_FHD_init;
 #endif
 #if IS_ENABLED(CONFIG_PANEL_S6E3FAB_AMB624XT01_FHD)
 	else if (!strncmp(panel_string, "ss_dsi_panel_S6E3FAB_AMB624XT01_FHD", strlen(panel_string)))
