@@ -1,7 +1,8 @@
 ccflags-y += -I$(src)/battery/common -I$(src)/battery/charger/sm5714_charger \
 	-I$(src)/battery/fuelgauge/sm5714_fuelgauge
 ifeq ($(CONFIG_SEC_A73XQ_PROJECT),y)
-ccflags-y += -I$(src)/include-a73 -I$(src)/battery/charger/s2mu106_charger \
+ccflags-y += -I$(src)/include-a73 \
+	-I$(src)/battery/charger/s2mu106_charger \
 	-I$(src)/battery/fuelgauge/s2mu106_fuelgauge -I$(src)/battery/charger/sm5451_charger \
 	-I$(src)/muic/slsi/s2mu106 -I$(src)/usb/typec/slsi/common -I$(src)/usb/typec/slsi/s2mu106
 endif
