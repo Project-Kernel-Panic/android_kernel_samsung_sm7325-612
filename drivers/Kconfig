@@ -248,3 +248,4 @@ source "drivers/dpll/Kconfig"
 endmenu
 source "drivers/fingerprint/Kconfig"
 source "drivers/vibrator/Kconfig"
+source "drivers/sensors/Kconfig"

@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-2.0-only
+menuconfig SENSORS_CORE
+	bool "Samsung sensors core class framework"
+	default n
+	help
+	  Samsung sensor class/symlink helpers used by the grip and sensor drivers.
+
+config SENSORS_A96T3X6
+	tristate "Abov A96T3X6 grip sensor"
+	depends on SENSORS_CORE && SEC_M52XQ_PROJECT
+	default n
+	help
+	  Abov A96T3X6 grip sensor driver for M52xq.
+
+config SENSORS_A96T3X6_SUB
+	tristate "Abov A96T3X6 sub grip sensor"
+	depends on SENSORS_CORE && SEC_M52XQ_PROJECT
+	default n
+	help
+	  Abov A96T3X6 secondary grip sensor driver for M52xq.
