@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: GPL-2.0-only
+menu "ARM SCMI Qualcomm CPUCP Vendor Protocols"
+
+config QCOM_SCMI_MEMLAT_EXT
+	tristate "Qualcomm CPUCP SCMI Memlat Vendor Protocol (0x80)"
+	depends on ARM_SCMI_PROTOCOL && ARCH_QCOM
+	help
+	  Registers Qualcomm CPUCP SCMI vendor protocol 0x80 (MEMLAT)
+	  with the ARM SCMI core for SM7325 (yupik) platforms.
+
+config QCOM_SCMI_PLH_EXT
+	tristate "Qualcomm CPUCP SCMI PLH Vendor Protocol (0x81)"
+	depends on ARM_SCMI_PROTOCOL && ARCH_QCOM
+	help
+	  Registers Qualcomm CPUCP SCMI vendor protocol 0x81 (PLH / perf lock)
+	  with the ARM SCMI core for SM7325 (yupik) platforms.
+
+endmenu
