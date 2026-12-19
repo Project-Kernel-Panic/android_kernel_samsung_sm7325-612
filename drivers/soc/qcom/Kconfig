@@ -582,6 +582,13 @@ config SPS_SUPPORT_NDP_BAM
 config QCOM_FSA4480_NO_WAKEUP
 	def_bool SEC_SM7325_5_4_COMPAT
 
+config QCOM_RIMPS
+	tristate "Qualcomm RIMPS/CPUCP IPC Mailbox Driver"
+	depends on ARCH_QCOM && MAILBOX
+	help
+	  Enables communication between APSS and the RIMPS/CPUCP coprocessor
+	  on SM7325 (yupik) platforms via mailbox channels.
+
 source "drivers/soc/qcom/dcvs/Kconfig"
 
 endmenu

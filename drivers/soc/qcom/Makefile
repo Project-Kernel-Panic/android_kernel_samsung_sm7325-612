@@ -59,3 +59,4 @@ obj-$(CONFIG_MSM_PERFORMANCE) += msm_performance.o
 obj-$(CONFIG_QCOM_CDSP_RM) += cdsprm.o
 obj-y += dcvs/
 obj-y += sps/
+obj-$(CONFIG_QCOM_RIMPS) += qcom_rimps.o
