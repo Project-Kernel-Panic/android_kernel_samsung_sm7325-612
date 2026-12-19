@@ -19,6 +19,13 @@ config SENSORS_A96T3X6_SUB
 	help
 	  Abov A96T3X6 secondary grip sensor driver for M52xq.
 
+config SENSORS_A52_ADSP_FACTORY
+	bool "Samsung A52sxq adsp_factory sensor driver"
+	depends on SEC_A52SXQ_PROJECT
+	default n
+	help
+	  Samsung adsp_factory sensor driver (LSM6DSO/AK09918/STK31610) for A52sxq.
+
 config SENSORS_A73_ADSP_FACTORY
 	tristate "Samsung A73xq adsp_factory sensor module"
 	depends on SEC_A73XQ_PROJECT
