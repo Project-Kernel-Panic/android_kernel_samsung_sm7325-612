@@ -206,9 +206,29 @@ scmi_base_implementation_list_get(const struct scmi_protocol_handle *ph,
 			break;
 
 		if (loop_num_ret > rev->num_protocols - tot_num_ret) {
-			dev_err(dev,
-				"No. Returned protocols > Total protocols.\n");
-			break;
+			if (!strcmp(rev->vendor_id, "Qualcomm") &&
+			    !strcmp(rev->sub_vendor_id, "CPUCP")) {
+				u32 real_list_sz = t->rx.len > sizeof(u32) ?
+					t->rx.len - sizeof(u32) : 0;
+
+				if (loop_num_ret > real_list_sz ||
+				    loop_num_ret > 16 - tot_num_ret) {
+					dev_err(dev,
+						"Qualcomm:CPUCP protocol list exceeds bounds (ret=%u, tot=%u, rx=%zu)\n",
+						loop_num_ret, tot_num_ret,
+						t->rx.len);
+					break;
+				}
+				dev_warn(dev,
+					 "Qualcomm:CPUCP firmware reported %u protocols, list returned %u (tot=%u); adjusting.\n",
+					 rev->num_protocols, loop_num_ret,
+					 tot_num_ret);
+				rev->num_protocols = tot_num_ret + loop_num_ret;
+			} else {
+				dev_err(dev,
+					"No. Returned protocols > Total protocols.\n");
+				break;
+			}
 		}
 
 		if (t->rx.len < (sizeof(u32) * 2)) {
@@ -392,14 +412,19 @@ static int scmi_base_protocol_init(const struct scmi_protocol_handle *ph)
 	if (ret)
 		return ret;
 
-	prot_imp = devm_kcalloc(dev, rev->num_protocols, sizeof(u8),
-				GFP_KERNEL);
-	if (!prot_imp)
-		return -ENOMEM;
-
 	scmi_base_vendor_id_get(ph, false);
 	scmi_base_vendor_id_get(ph, true);
 	scmi_base_implementation_version_get(ph);
+
+	prot_imp = devm_kcalloc(dev,
+				(!strcmp(rev->vendor_id, "Qualcomm") &&
+				 !strcmp(rev->sub_vendor_id, "CPUCP")) ?
+				max_t(size_t, rev->num_protocols, 16) :
+				rev->num_protocols,
+				sizeof(u8), GFP_KERNEL);
+	if (!prot_imp)
+		return -ENOMEM;
+
 	scmi_base_implementation_list_get(ph, prot_imp);
 
 	scmi_setup_protocol_implemented(ph, prot_imp);
