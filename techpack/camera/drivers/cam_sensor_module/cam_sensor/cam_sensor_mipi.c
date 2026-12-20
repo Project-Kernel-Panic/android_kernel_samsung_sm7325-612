@@ -142,23 +142,22 @@ int cam_mipi_select_mipi_by_rf_channel(const struct cam_mipi_channel *channel_li
 	cam_mipi_get_rf_channel(&input_ch);
 
 #if 1 //adaptive mipi test <[0]rat, [1~3]band, [4~8]channel>
-	if (band_info != NULL) {
+	if (band_info[0]) {
 		uint32_t value = 0;
 		char temp[10] = "\n";
 		memcpy(temp, &band_info[0], 1);
-		kstrtouint(temp, 10, &value);
-		if (value > 0) {
+		if (!kstrtouint(temp, 10, &value) && value > 0) {
 			input_ch.rat = value;
 
 			memset(temp, 0, sizeof(temp));
 			memcpy(temp, &band_info[1], 3);
-			kstrtouint(temp, 10, &value);
-			input_ch.band = value;
+			if (!kstrtouint(temp, 10, &value))
+				input_ch.band = value;
 
 			memset(temp, 0, sizeof(temp));
 			memcpy(temp, &band_info[4], 5);
-			kstrtouint(temp, 10, &value);
-			input_ch.channel = value;
+			if (!kstrtouint(temp, 10, &value))
+				input_ch.channel = value;
 		}
 	}
 #endif
@@ -362,10 +361,16 @@ void cam_mipi_get_clock_string(struct cam_sensor_ctrl_t *s_ctrl)
 {
 	const struct cam_mipi_sensor_mode *cur_mipi_sensor_mode;
 
-	cur_mipi_sensor_mode = &(s_ctrl->mipi_info[0]);
+	if (!s_ctrl->mipi_info)
+		return;
 
-	sprintf(mipi_string, "%s",
-		cur_mipi_sensor_mode->mipi_setting[s_ctrl->mipi_clock_index_new].str_mipi_clk);
+	cur_mipi_sensor_mode = &(s_ctrl->mipi_info[0]);
+	if (s_ctrl->mipi_clock_index_new >= cur_mipi_sensor_mode->sensor_setting_size)
+		return;
+
+	strscpy(mipi_string,
+		cur_mipi_sensor_mode->mipi_setting[s_ctrl->mipi_clock_index_new].str_mipi_clk,
+		sizeof(mipi_string));
 
 	CAM_DBG(CAM_SENSOR, "[CAM_DBG] cam_mipi_get_clock_string : %d", s_ctrl->mipi_clock_index_new);
 	CAM_DBG(CAM_SENSOR, "[CAM_DBG] mipi_string : %s", mipi_string);

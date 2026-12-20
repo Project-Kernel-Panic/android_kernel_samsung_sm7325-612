@@ -25,5 +25,8 @@
 #if defined(CONFIG_SEC_A52SXQ_PROJECT) || defined(CONFIG_SEC_M52XQ_PROJECT)
 #define CONFIG_LEDS_SM5714 1
 #endif
+#if defined(CONFIG_SEC_M52XQ_PROJECT)
+#define CONFIG_CAMERA_ADAPTIVE_MIPI 1
+#endif
 
 #endif
