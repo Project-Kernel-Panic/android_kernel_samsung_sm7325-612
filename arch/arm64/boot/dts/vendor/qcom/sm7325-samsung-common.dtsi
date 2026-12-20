@@ -50,6 +50,12 @@
 	};
 };
 
+/delete-node/ &ramoops_mem;
+
+&soc {
+	/delete-node/ qcom_ramoops;
+};
+
 &reserved_memory {
 	/* Samsung SBOOT persistent RAM oops/panic logger */
 	ramoops@f0b00000 {
