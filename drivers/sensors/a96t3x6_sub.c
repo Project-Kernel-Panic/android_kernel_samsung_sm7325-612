@@ -177,8 +177,10 @@ static int a96t3x6_i2c_read(struct i2c_client *client,
 	msg.buf = &reg;
 	while (retry--) {
 		ret = i2c_transfer(client->adapter, &msg, 1);
-		if (ret >= 0)
+		if (ret == 1)
 			break;
+		if (!ret)
+			ret = -EIO;
 
 		GRIP_INFO("fail(address set)(%d)(%d)\n", retry, ret);
 		usleep_range(10000, 11000);
@@ -193,10 +195,12 @@ static int a96t3x6_i2c_read(struct i2c_client *client,
 	msg.buf = val;
 	while (retry--) {
 		ret = i2c_transfer(client->adapter, &msg, 1);
-		if (ret >= 0) {
+		if (ret == 1) {
 			mutex_unlock(&data->lock);
 			return 0;
 		}
+		if (!ret)
+			ret = -EIO;
 		GRIP_INFO("fail(data read)(%d)(%d)\n", retry, ret);
 		usleep_range(10000, 11000);
 	}
@@ -219,10 +223,12 @@ static int a96t3x6_i2c_read_data(struct i2c_client *client, u8 *val,
 	msg.buf = val;
 	while (retry--) {
 		ret = i2c_transfer(client->adapter, &msg, 1);
-		if (ret >= 0) {
+		if (ret == 1) {
 			mutex_unlock(&data->lock);
 			return 0;
 		}
+		if (!ret)
+			ret = -EIO;
 		GRIP_INFO("fail(data read)(%d)\n", retry);
 		usleep_range(10000, 11000);
 	}
@@ -248,10 +254,12 @@ static int a96t3x6_i2c_write(struct i2c_client *client, u8 reg, u8 *val)
 
 	while (retry--) {
 		ret = i2c_transfer(client->adapter, msg, 1);
-		if (ret >= 0) {
+		if (ret == 1) {
 			mutex_unlock(&data->lock);
 			return 0;
 		}
+		if (!ret)
+			ret = -EIO;
 		GRIP_INFO("fail(%d)\n", retry);
 		usleep_range(10000, 11000);
 	}
@@ -2068,7 +2076,7 @@ static int a96t3x6_get_fw_version(struct a96t3x6_data *data, bool bootmode)
 err_grip_revert_mode:
 	grip_always_active(data, 0);
 
-	return -1;
+	return ret;
 }
 
 static ssize_t read_fw_ver(struct device *dev,
@@ -3206,14 +3214,18 @@ static int a96t3x6_fw_check(struct a96t3x6_data *data)
 	}
 #endif
 	ret = a96t3x6_get_fw_version(data, true);
-	if (!ret) {
-
-		if (data->fw_ver < data->fw_ver_bin)
-			fw_up |= 0x01;
-
-		if (data->fw_ver > TEST_FIRMWARE_DETECT_VER)
-			fw_up |= 0x02;
+	if (ret) {
+		/* A missing controller must not trigger a reset of the shared rail. */
+		GRIP_ERR("cannot read controller version (%d), skipping firmware update\n",
+			 ret);
+		goto release_fw;
 	}
+
+	if (data->fw_ver < data->fw_ver_bin)
+		fw_up |= 0x01;
+
+	if (data->fw_ver > TEST_FIRMWARE_DETECT_VER)
+		fw_up |= 0x02;
 
 	if (data->md_ver != data->md_ver_bin) {
 		GRIP_ERR("MD version is different.(IC %x, BN %x). Do force FW update\n",
@@ -3236,6 +3248,8 @@ static int a96t3x6_fw_check(struct a96t3x6_data *data)
 		else
 			GRIP_INFO("fw update success\n");
 	}
+release_fw:
+	a96t3x6_release_fw(data, BUILT_IN);
 	return ret;
 }
 
