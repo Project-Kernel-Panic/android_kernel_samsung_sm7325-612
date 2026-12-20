@@ -101,3 +101,12 @@
 	max-frequency = <50000000>;
 	status = "okay";
 };
+
+/* Disable unused IDP PMR735A peripherals not populated on a52sxq. */
+&pmr735a_1 {
+	status = "disabled";
+};
+
+&pmr735a_tz {
+	status = "disabled";
+};
