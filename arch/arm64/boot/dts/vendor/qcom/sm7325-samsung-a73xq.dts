@@ -94,6 +94,14 @@
 	firmware-name = "wpss.mdt";
 };
 
+/*
+ * Release TLMM GPIO 32/33 for QUPv3 SE8 I2C (S2MU106 fuelgauge 0x3b and
+ * USB-PD 0x3c), matching a52sxq and m52xq.
+ */
+&tlmm {
+	qcom,gpios-reserved = <48 49 50 51 56 57 58 59>;
+};
+
 &pm8350c_flash {
 	status = "disabled";
 };
