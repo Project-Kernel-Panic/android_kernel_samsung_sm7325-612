@@ -7,6 +7,14 @@
 	connectors = <&smmu_sde_unsec &smmu_sde_sec &sde_wb &sde_dsi &sde_rscc>;
 };
 
+&pm8350c_l8 {
+	regulator-name = "panel_vddi";
+};
+
+&pm8350c_l13 {
+	regulator-name = "panel_vci";
+};
+
 &soc {
 	sde_wb: qcom,wb-display@0 {
 		compatible = "qcom,wb-display";
