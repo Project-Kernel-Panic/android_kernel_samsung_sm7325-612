@@ -27,4 +27,10 @@
 			dtbo-hw_rev_end = <0x20>;
 		};
 	};
+
+	/* Samsung ABL requires __fixups__ even for a path-only overlay. */
+	fragment@1 {
+		target = <&soc>;
+		__overlay__ { };
+	};
 };
