@@ -1617,6 +1617,7 @@ static struct qcom_icc_node qns_mem_noc_hf_disp = {
 static struct qcom_icc_bcm bcm_acv = {
 	.name = "ACV",
 	.voter_idx = 0,
+	.enable_mask = BIT(3),
 	.num_nodes = 1,
 	.nodes = { &ebi },
 };
@@ -1838,6 +1839,7 @@ static struct qcom_icc_bcm bcm_sn14 = {
 static struct qcom_icc_bcm bcm_acv_disp = {
 	.name = "ACV",
 	.voter_idx = 1,
+	.enable_mask = BIT(0),
 	.num_nodes = 1,
 	.nodes = { &ebi_disp },
 };
