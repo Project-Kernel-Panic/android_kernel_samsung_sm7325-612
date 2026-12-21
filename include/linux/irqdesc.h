@@ -119,6 +119,9 @@ struct irq_desc {
 	struct hlist_node	resend_node;
 #endif
 	ANDROID_VENDOR_DATA(1);
+#ifdef CONFIG_IRQ_SBALANCE
+	unsigned int		last_cpu;
+#endif
 } ____cacheline_internodealigned_in_smp;
 
 #ifdef CONFIG_SPARSE_IRQ
