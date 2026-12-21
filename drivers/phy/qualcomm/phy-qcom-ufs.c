@@ -152,7 +152,7 @@ static int ufs_qcom_phy_parse_bsp_tuning(struct platform_device *pdev,
 	if (n <= 0 || n % 3)
 		return -EINVAL;
 
-	common_cfg->tuning.entries = devm_kzalloc(dev, n, GFP_KERNEL);
+	common_cfg->tuning.entries = devm_kcalloc(dev, n, sizeof(u32), GFP_KERNEL);
 	if (!common_cfg->tuning.entries)
 		return -ENOMEM;
 
