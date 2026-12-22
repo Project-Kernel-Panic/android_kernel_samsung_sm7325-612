@@ -30,7 +30,7 @@
 #include <linux/of_gpio.h>
 #include <linux/sysfs.h>
 #include <linux/pinctrl/consumer.h>
-#include "../pinctrl/core.h"
+#include "../../drivers/pinctrl/core.h"
 
 static DECLARE_BITMAP(minors, N_SPI_MINORS);
 
