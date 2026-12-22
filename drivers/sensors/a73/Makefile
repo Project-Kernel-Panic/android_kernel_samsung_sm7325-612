@@ -4,7 +4,7 @@ obj-$(CONFIG_SENSORS_A73_ADSP_FACTORY) += adsp_factory_dlkm.o
 adsp_factory_dlkm-objs := main.o sensors_core.o adsp_factory.o ssc_core.o \
 	icm4x6xx_accel.o icm4x6xx_gyro.o ak09918_mag.o stk3a9x_prox.o stk3a9x_light.o sx938x.o
 
-ccflags-y += -I$(src) -I$(src)/include -I$(srctree)/drivers/vibrator/include \
+ccflags-y += -I$(src) -I$(src)/include -I$(srctree)/techpack/vibrator/include \
 	-I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/include/uapi
 ccflags-y += -DCONFIG_ADSP_FACTORY -DCONFIG_VBUS_NOTIFIER -DCONFIG_SEC_A73XQ_PROJECT \
 	-DCONFIG_ICM4X6XX_FACTORY -DCONFIG_AK09918_FACTORY -DCONFIG_STK3A9X_FACTORY \

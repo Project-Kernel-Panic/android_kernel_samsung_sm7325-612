@@ -14,4 +14,5 @@ source "techpack/securemsm/Kconfig"
 source "techpack/video/Kconfig"
 source "techpack/wlan/Kconfig"
 
+source "techpack/vibrator/Kconfig"
 endmenu
