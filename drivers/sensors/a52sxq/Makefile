@@ -4,7 +4,7 @@ obj-$(CONFIG_SENSORS_A52_ADSP_FACTORY) += a52sxq_adsp_factory.o
 a52sxq_adsp_factory-objs := main.o sensors_core.o adsp_factory.o ssc_core.o \
 	lsm6dso_accel.o lsm6dso_gyro.o ak09918_mag.o stk31610_light.o
 
-ccflags-y += -I$(src) -I$(src)/include -I$(srctree)/drivers/vibrator/include \
+ccflags-y += -I$(src) -I$(src)/include -I$(srctree)/techpack/vibrator/include \
 	-I$(srctree)/techpack/audio/include -I$(srctree)/techpack/audio/include/uapi
 ccflags-y += -DCONFIG_ADSP_FACTORY -DCONFIG_SEC_A52SXQ_PROJECT \
 	-DCONFIG_LSM6DSO_FACTORY -DCONFIG_AK09918_FACTORY -DCONFIG_STK31610_FACTORY
