@@ -247,4 +247,3 @@ source "drivers/dpll/Kconfig"
 
 endmenu
 source "drivers/fingerprint/Kconfig"
-source "drivers/sensors/Kconfig"
