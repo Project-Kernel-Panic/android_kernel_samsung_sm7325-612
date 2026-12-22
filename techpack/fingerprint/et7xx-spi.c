@@ -900,6 +900,7 @@ static struct device_attribute *fp_attrs[] = {
 	NULL,
 };
 
+#ifdef CONFIG_SEC_FACTORY
 static void et7xx_work_func_debug(struct work_struct *work)
 {
 	struct debug_logger *logger;
@@ -912,6 +913,7 @@ static void et7xx_work_func_debug(struct work_struct *work)
 		etspi->tz_mode, etspi->spi_value,
 		sensor_status[etspi->sensortype + 2]);
 }
+#endif
 
 static struct et7xx_data *alloc_platformdata(struct device *dev)
 {
@@ -1026,16 +1028,20 @@ static int et7xx_probe_common(struct device *dev, struct et7xx_data *etspi)
 	}
 
 	g_logger = etspi->logger;
+#ifdef CONFIG_SEC_FACTORY
 	retval = set_fp_debug_timer(etspi->logger, et7xx_work_func_debug);
 	if (retval)
 		goto et7xx_sysfs_failed;
 	enable_fp_debug_timer(etspi->logger);
+#endif
 	pr_info("is successful\n");
 	return retval;
 
+#ifdef CONFIG_SEC_FACTORY
 et7xx_sysfs_failed:
 	fingerprint_unregister(etspi->fp_device, fp_attrs);
 	etspi->fp_device = NULL;
+#endif
 et7xx_register_failed:
 	/* a52sxq 6.12: 5.4 also destroyed the module's et7xx_class here
 	 * (destroyed again at module exit) and kept the minor and the list
@@ -1131,11 +1137,13 @@ static int et7xx_remove_common(struct device *dev)
 
 	pr_info("Entry\n");
 	if (etspi != NULL) {
+#ifdef CONFIG_SEC_FACTORY
 		disable_fp_debug_timer(etspi->logger);
 		if (etspi->logger->wq_dbg) {	/* a52sxq 6.12: leaked on 5.4 */
 			destroy_workqueue(etspi->logger->wq_dbg);
 			etspi->logger->wq_dbg = NULL;
 		}
+#endif
 		et7xx_platformUninit(etspi);
 		spi_clk_unregister(etspi->clk_setting);
 		/* make sure ops on existing fds can abort cleanly */
@@ -1172,19 +1180,27 @@ static void et7xx_remove(struct platform_device *pdev)
 
 static int et7xx_pm_suspend(struct device *dev)
 {
+#ifdef CONFIG_SEC_FACTORY
 	struct et7xx_data *etspi = dev_get_drvdata(dev);
 
 	pr_info("Entry\n");
 	disable_fp_debug_timer(etspi->logger);
+#else
+	pr_info("Entry\n");
+#endif
 	return 0;
 }
 
 static int et7xx_pm_resume(struct device *dev)
 {
+#ifdef CONFIG_SEC_FACTORY
 	struct et7xx_data *etspi = dev_get_drvdata(dev);
 
 	pr_info("Entry\n");
 	enable_fp_debug_timer(etspi->logger);
+#else
+	pr_info("Entry\n");
+#endif
 	return 0;
 }
 
