@@ -2179,6 +2179,9 @@ static int wcd938x_get_logical_addr(struct swr_device *swr_dev)
 static bool get_usbc_hs_status(struct snd_soc_component *component,
 			struct wcd_mbhc_config *mbhc_cfg)
 {
+	if (!mbhc_cfg)
+		return false;
+
 	if (mbhc_cfg->enable_usbc_analog) {
 		if (!(snd_soc_component_read(component, WCD938X_ANA_MBHC_MECH)
 			& 0x20))
