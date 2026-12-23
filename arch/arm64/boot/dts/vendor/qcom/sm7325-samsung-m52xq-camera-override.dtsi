@@ -42,5 +42,9 @@
 };
 
 &sensor_rear_macro {
-	cam,ois = <0x01>;
+	cam,ois = <0x00>;
+};
+
+&ois_rear {
+	status = "disabled";
 };
