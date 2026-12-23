@@ -1049,6 +1049,7 @@ static struct device_attribute *fp_attrs[] = {
 	NULL,
 };
 
+#ifdef CONFIG_SEC_FACTORY
 static void et5xx_work_func_debug(struct work_struct *work)
 {
 	struct debug_logger *logger;
@@ -1061,6 +1062,7 @@ static void et5xx_work_func_debug(struct work_struct *work)
 		etspi->tz_mode, etspi->spi_value,
 		sensor_status[etspi->sensortype + 2]);
 }
+#endif
 
 static struct et5xx_data *alloc_platformdata(struct device *dev)
 {
@@ -1181,17 +1183,21 @@ static int et5xx_probe_common(struct device *dev, struct et5xx_data *etspi)
 	}
 
 	g_logger = etspi->logger;
+#ifdef CONFIG_SEC_FACTORY
 	retval = set_fp_debug_timer(etspi->logger, et5xx_work_func_debug);
 	if (retval)
 		goto et5xx_sysfs_failed;
 	enable_fp_debug_timer(etspi->logger);
+#endif
 	pr_info("is successful\n");
 
 	return retval;
 
+#ifdef CONFIG_SEC_FACTORY
 et5xx_sysfs_failed:
 	fingerprint_unregister(etspi->fp_device, fp_attrs);
 	etspi->fp_device = NULL;
+#endif
 et5xx_register_failed:
 	device_destroy(et5xx_class, etspi->devt);
 	class_destroy(et5xx_class);
@@ -1279,7 +1285,9 @@ static int et5xx_remove_common(struct device *dev)
 
 	pr_info("Entry\n");
 	if (etspi != NULL) {
+#ifdef CONFIG_SEC_FACTORY
 		disable_fp_debug_timer(etspi->logger);
+#endif
 		et5xx_platformUninit(etspi);
 		spi_clk_unregister(etspi->clk_setting);
 		spin_lock_irq(&etspi->spi_lock);
@@ -1309,19 +1317,27 @@ static void et5xx_remove(struct platform_device *pdev) {
 
 static int et5xx_pm_suspend(struct device *dev)
 {
+#ifdef CONFIG_SEC_FACTORY
 	struct et5xx_data *etspi = dev_get_drvdata(dev);
 
 	pr_info("Entry\n");
 	disable_fp_debug_timer(etspi->logger);
+#else
+	pr_info("Entry\n");
+#endif
 	return 0;
 }
 
 static int et5xx_pm_resume(struct device *dev)
 {
+#ifdef CONFIG_SEC_FACTORY
 	struct et5xx_data *etspi = dev_get_drvdata(dev);
 
 	pr_info("Entry\n");
 	enable_fp_debug_timer(etspi->logger);
+#else
+	pr_info("Entry\n");
+#endif
 	return 0;
 }
 
