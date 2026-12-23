@@ -84,7 +84,9 @@ static struct kmem_cache *tfa98xx_cache = NULL;  /* Memory pool used for DSP mes
 static DEFINE_MUTEX(tfa98xx_mutex);
 static LIST_HEAD(tfa98xx_device_list);
 static int tfa98xx_device_count = 0;
+#if defined(TFA98XX_TAOYAO)
 static int  mute_cmd_already_sent = 0;
+#endif
 static int tfa98xx_sync_count = 0;
 static LIST_HEAD(profile_list);        /* list of user selectable profiles */
 static int tfa98xx_mixer_profiles = 0; /* number of user selectable profiles */
@@ -3009,7 +3011,7 @@ static int tfa98xx_hw_params(struct snd_pcm_substream *substream,
 	return 0;
 }
 
-#ifdef TFA_NON_DSP_SOLUTION
+#if defined(TFA_NON_DSP_SOLUTION) && defined(TFA98XX_TAOYAO)
 static bool calib_sent;
 
 static enum Tfa98xx_Error tfa98xx_adsp_send_calib_values(void)
@@ -3087,7 +3089,7 @@ static enum Tfa98xx_Error tfa98xx_adsp_send_calib_values(void)
 
 	return ret;
 }
-#endif
+#endif /* TFA_NON_DSP_SOLUTION && TFA98XX_TAOYAO */
 
 static int tfa98xx_mute(struct snd_soc_dai *dai, int mute, int stream)
 {
@@ -3122,7 +3124,7 @@ static int tfa98xx_mute(struct snd_soc_dai *dai, int mute, int stream)
 
 		mutex_lock(&tfa98xx_mutex);
 		tfa98xx_sync_count = 0;
-#ifdef TFA_NON_DSP_SOLUTION
+#if defined(TFA_NON_DSP_SOLUTION) && defined(TFA98XX_TAOYAO)
 		calib_sent = false;
 #endif
 		mutex_unlock(&tfa98xx_mutex);
