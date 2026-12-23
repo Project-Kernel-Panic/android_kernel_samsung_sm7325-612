@@ -2,6 +2,17 @@
 
 #include "yupik-audio-overlay.dtsi"
 
+/* ADSP lookup on 6.12 uses remoteproc phandle instead of 5.4 subsys name */
+&audio_apr {
+	qcom,rproc-handle = <&adsp_pas>;
+	#address-cells = <1>;
+	#size-cells = <1>;
+};
+
+&adsp_loader {
+	qcom,rproc-handle = <&adsp_pas>;
+};
+
 &bolero {
 	qcom,num-macros = <3>;
 };
