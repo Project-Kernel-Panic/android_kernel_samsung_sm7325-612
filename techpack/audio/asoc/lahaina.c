@@ -8179,8 +8179,8 @@ static int msm_rx_tx_codec_init(struct snd_soc_pcm_runtime *rtd)
 	struct snd_info_entry *entry;
 	struct snd_card *card = NULL;
 	struct msm_asoc_mach_data *pdata;
-	void *mbhc_calibration = NULL;
-	bool is_wcd937x = false;
+	void *mbhc_calibration __maybe_unused = NULL;
+	bool is_wcd937x __maybe_unused = false;
 
 	pdata = snd_soc_card_get_drvdata(rtd->card);
 	if(!pdata)
@@ -8355,6 +8355,7 @@ done:
 		return 0;
 #endif
 
+#ifndef CONFIG_SEC_SND_USB_HEADSET_ONLY
 	mbhc_calibration = def_wcd_mbhc_cal(component);
 	if (!mbhc_calibration)
 		return -ENOMEM;
@@ -8380,6 +8381,9 @@ done:
 err_hs_detect:
 	kfree(mbhc_calibration);
 	return ret;
+#else
+	return 0;
+#endif
 
 	msm_common_dai_link_init(rtd);
         return 0;

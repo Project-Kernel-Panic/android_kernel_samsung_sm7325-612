@@ -63,4 +63,5 @@
 /* m52xq (Samsung): NXP TFA98xx/TFADSP on ADSP (board-gated) */
 #ifdef CONFIG_SEC_M52XQ_PROJECT
 #define CONFIG_SND_SOC_TFA9874 1
+#define CONFIG_SEC_SND_USB_HEADSET_ONLY 1
 #endif
