@@ -956,6 +956,10 @@ int wcd938x_mbhc_hs_detect(struct snd_soc_component *component,
 	struct wcd938x_priv *wcd938x = NULL;
 	struct wcd938x_mbhc *wcd938x_mbhc = NULL;
 
+#if IS_ENABLED(CONFIG_SEC_SND_USB_HEADSET_ONLY)
+	return 0;
+#endif
+
 	if (!component) {
 		pr_err_ratelimited("%s: component is NULL\n", __func__);
 		return -EINVAL;
@@ -985,6 +989,10 @@ void wcd938x_mbhc_hs_detect_exit(struct snd_soc_component *component)
 {
 	struct wcd938x_priv *wcd938x = NULL;
 	struct wcd938x_mbhc *wcd938x_mbhc = NULL;
+
+#if IS_ENABLED(CONFIG_SEC_SND_USB_HEADSET_ONLY)
+	return;
+#endif
 
 	if (!component) {
 		pr_err_ratelimited("%s: component is NULL\n", __func__);
@@ -1017,6 +1025,10 @@ void wcd938x_mbhc_ssr_down(struct wcd938x_mbhc *mbhc,
 {
 	struct wcd_mbhc *wcd_mbhc = NULL;
 
+#if IS_ENABLED(CONFIG_SEC_SND_USB_HEADSET_ONLY)
+	return;
+#endif
+
 	if (!mbhc || !component)
 		return;
 
@@ -1044,6 +1056,10 @@ int wcd938x_mbhc_post_ssr_init(struct wcd938x_mbhc *mbhc,
 {
 	int ret = 0;
 	struct wcd_mbhc *wcd_mbhc = NULL;
+
+#if IS_ENABLED(CONFIG_SEC_SND_USB_HEADSET_ONLY)
+	return 0;
+#endif
 
 	if (!mbhc || !component)
 		return -EINVAL;
@@ -1118,6 +1134,7 @@ int wcd938x_mbhc_init(struct wcd938x_mbhc **mbhc,
 	}
 	wcd_mbhc->micb_mv = pdata->micbias.micb2_mv;
 
+#ifndef CONFIG_SEC_SND_USB_HEADSET_ONLY
 	ret = wcd_mbhc_init(wcd_mbhc, component, &mbhc_cb,
 				&intr_ids, wcd_mbhc_registers,
 				WCD938X_ZDET_SUPPORTED);
@@ -1126,6 +1143,7 @@ int wcd938x_mbhc_init(struct wcd938x_mbhc **mbhc,
 			__func__);
 		goto err;
 	}
+#endif
 
 	(*mbhc) = wcd938x_mbhc;
 	snd_soc_add_component_controls(component, impedance_detect_controls,
@@ -1148,6 +1166,10 @@ void wcd938x_mbhc_deinit(struct snd_soc_component *component)
 {
 	struct wcd938x_priv *wcd938x;
 	struct wcd938x_mbhc *wcd938x_mbhc;
+
+#if IS_ENABLED(CONFIG_SEC_SND_USB_HEADSET_ONLY)
+	return;
+#endif
 
 	if (!component) {
 		pr_err("%s: component is NULL\n", __func__);
