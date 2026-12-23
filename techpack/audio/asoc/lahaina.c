@@ -7606,7 +7606,7 @@ static void msm_tfa98xx_select_dai_links(struct snd_soc_card *card)
 	m52xq_amp = msm_tfa98xx_codec_available(card->dev,
 					       &m52xq_tfa98xx_codec[0]);
 	for (i = 0; i < card->num_links; i++) {
-		if (m52xq_amp &&
+		if (m52xq_amp && dai_link[i].no_pcm &&
 		    (dai_link[i].id == MSM_BACKEND_DAI_QUINARY_MI2S_RX ||
 		     dai_link[i].id == MSM_BACKEND_DAI_QUINARY_MI2S_TX)) {
 			dai_link[i].codecs = m52xq_tfa98xx_codec;
