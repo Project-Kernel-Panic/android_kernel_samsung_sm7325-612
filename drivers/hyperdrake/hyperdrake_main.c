@@ -28,11 +28,25 @@ static inline bool hd_comm_matches(const char *task_comm, const char *comm_name)
     return strncmp(task_comm, comm_name, HD_COMM_LEN) == 0;
 }
 
+static struct task_struct **hd_alloc_thread_list(struct task_struct *task,
+						 unsigned int *max_out)
+{
+	unsigned int max = get_nr_threads(task);
+
+	if (max < 1)
+		max = 1;
+	if (max > HD_MAX_THREAD_GROUP_TASKS)
+		max = HD_MAX_THREAD_GROUP_TASKS;
+	*max_out = max;
+	return kvmalloc_array(max, sizeof(struct task_struct *), GFP_KERNEL);
+}
+
 int hd_set_affinity(pid_t pid, const char *comm_name, const struct cpumask *mask)
 {
     struct task_struct *task;
     struct task_struct *t;
     struct task_struct **threads;
+    unsigned int max_threads = 0;
     int num_threads = 0;
     int matched = 0;
     int i;
@@ -42,25 +56,27 @@ int hd_set_affinity(pid_t pid, const char *comm_name, const struct cpumask *mask
         return -EINVAL;
     }
 
-    threads = kmalloc_array(HD_MAX_THREAD_GROUP_TASKS, sizeof(struct task_struct *), GFP_KERNEL);
-    if (!threads) {
-        return -ENOMEM;
-    }
-
     rcu_read_lock();
     task = find_task_by_vpid(pid);
     if (!task || !task->signal || (task->flags & PF_EXITING)) {
         rcu_read_unlock();
-        kfree(threads);
         return -ESRCH;
     }
     get_task_struct(task);
+    rcu_read_unlock();
 
+    threads = hd_alloc_thread_list(task, &max_threads);
+    if (!threads) {
+        put_task_struct(task);
+        return -ENOMEM;
+    }
+
+    rcu_read_lock();
     for_each_thread(task, t) {
         if (!hd_comm_matches(t->comm, comm_name)) {
             continue;
         }
-        if (num_threads >= HD_MAX_THREAD_GROUP_TASKS) {
+        if ((unsigned int)num_threads >= max_threads) {
             break;
         }
         get_task_struct(t);
@@ -74,7 +90,7 @@ int hd_set_affinity(pid_t pid, const char *comm_name, const struct cpumask *mask
         }
         put_task_struct(threads[i]);
     }
-    kfree(threads);
+    kvfree(threads);
     put_task_struct(task);
 
     if (matched > 0) {
@@ -89,30 +105,34 @@ int hd_reset_affinity(pid_t pid)
     struct task_struct *task;
     struct task_struct *t;
     struct task_struct **threads;
+    unsigned int max_threads = 0;
     int num_threads = 0;
     int reset_count = 0;
     int i;
 
+    /* Resetting a cleared/stale target is a successful no-op. */
     if (pid <= HD_INVALID_PID) {
-        return -EINVAL;
-    }
-
-    threads = kmalloc_array(HD_MAX_THREAD_GROUP_TASKS, sizeof(struct task_struct *), GFP_KERNEL);
-    if (!threads) {
-        return -ENOMEM;
+        return 0;
     }
 
     rcu_read_lock();
     task = find_task_by_vpid(pid);
     if (!task || !task->signal || (task->flags & PF_EXITING)) {
         rcu_read_unlock();
-        kfree(threads);
-        return -ESRCH;
+        return 0;
     }
     get_task_struct(task);
+    rcu_read_unlock();
 
+    threads = hd_alloc_thread_list(task, &max_threads);
+    if (!threads) {
+        put_task_struct(task);
+        return -ENOMEM;
+    }
+
+    rcu_read_lock();
     for_each_thread(task, t) {
-        if (num_threads >= HD_MAX_THREAD_GROUP_TASKS) {
+        if ((unsigned int)num_threads >= max_threads) {
             break;
         }
         get_task_struct(t);
@@ -121,19 +141,19 @@ int hd_reset_affinity(pid_t pid)
     rcu_read_unlock();
 
     for (i = 0; i < num_threads; i++) {
-        if (set_cpus_allowed_ptr(threads[i], cpu_possible_mask) == 0) {
+        if (set_cpus_allowed_ptr(threads[i], cpu_active_mask) == 0) {
             reset_count++;
         }
         put_task_struct(threads[i]);
     }
-    kfree(threads);
+    kvfree(threads);
     put_task_struct(task);
 
     if (reset_count > 0) {
         atomic64_inc(&g_hd_stats.reset_count);
     }
 
-    return reset_count > 0 ? 0 : -ESRCH;
+    return 0;
 }
 
 static int __init hd_init(void)

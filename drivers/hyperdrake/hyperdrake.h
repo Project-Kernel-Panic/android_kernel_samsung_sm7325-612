@@ -17,11 +17,11 @@
 #include <linux/cpumask.h>
 
 #define HD_NAME "hyperdrake"
-#define HD_VERSION "1.0.0"
+#define HD_VERSION "1.1.0"
 
 #define HD_COMM_LEN 16
 #define HD_MAX_COMM_LEN 16
-#define HD_MAX_THREAD_GROUP_TASKS 512
+#define HD_MAX_THREAD_GROUP_TASKS 8192
 
 #define HD_MATCH_ALL_COMM '*'
 #define HD_INVALID_PID 0

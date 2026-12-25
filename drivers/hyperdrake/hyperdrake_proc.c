@@ -219,8 +219,14 @@ HD_PROC_OPS_WO(nta_reset_ops, nta_reset_write, noop_llseek);
 
 static int hyperdrake_stats_show(struct seq_file *m, void *v)
 {
+    pid_t target_pid;
+
+    mutex_lock(&g_proc_lock);
+    target_pid = g_current_target_pid;
+    mutex_unlock(&g_proc_lock);
+
     seq_printf(m, "hyperdrake version: %s\n", HD_VERSION);
-    seq_printf(m, "target_pid: %d\n", g_current_target_pid);
+    seq_printf(m, "target_pid: %d\n", target_pid);
     seq_printf(m, "affinity_sets: %lld\n", (long long)atomic64_read(&g_hd_stats.affinity_set_count));
     seq_printf(m, "affinity_resets: %lld\n", (long long)atomic64_read(&g_hd_stats.reset_count));
     return 0;
