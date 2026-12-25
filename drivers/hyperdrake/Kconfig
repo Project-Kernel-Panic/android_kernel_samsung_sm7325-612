@@ -1,0 +1,6 @@
+config HYPERDRAKE_PERF
+	tristate "HyperDrake Performance Subsystem Driver"
+	default y
+	help
+	  Provides /proc/hyperdrake and /proc/hyperdrake_named_thread_affinity
+	  interfaces for HyperDrakeService.
