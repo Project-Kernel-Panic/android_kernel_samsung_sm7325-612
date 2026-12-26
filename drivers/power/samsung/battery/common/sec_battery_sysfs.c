@@ -542,7 +542,7 @@ ssize_t sec_bat_show_attrs(struct device *dev,
 		break;
 	case CHARGING_ENABLED:
 		i += scnprintf(buf + i, PAGE_SIZE - i, "%d\n",
-			battery->charging_enabled);
+			READ_ONCE(battery->charging_enabled));
 		break;
 
 	case BATT_LP_CHARGING:
@@ -2421,20 +2421,11 @@ ssize_t sec_bat_store_attrs(
 		}
 		break;
 	case CHARGING_ENABLED:
-		if (sscanf(buf, "%10d\n", &x) == 1) {
-			if (x) {
-				battery->charging_enabled = true;
-			} else {
-				battery->charging_enabled = false;
-				battery->charging_suspended = true;
-			}
-			__pm_stay_awake(battery->parse_mode_dt_ws);
-			queue_delayed_work(battery->monitor_wqueue,
-					&battery->parse_mode_dt_work, 0);
-			queue_delayed_work(battery->monitor_wqueue,
-						&battery->monitor_work, 0);
-			ret = count;
-		}
+		if (kstrtoint(buf, 10, &x) || (x != 0 && x != 1))
+			return -EINVAL;
+		WRITE_ONCE(battery->charging_enabled, !!x);
+		mod_delayed_work(battery->monitor_wqueue, &battery->monitor_work, 0);
+		ret = count;
 		break;
 	case BATT_LP_CHARGING:
 		break;
@@ -2852,7 +2843,7 @@ ssize_t sec_bat_store_attrs(
 		if (sscanf(buf, "%10d\n", &x) == 1) {
 			dev_err(battery->dev,
 					"%s: BATT_CAPACITY_MAX(%d), fg_reset(%d)\n", __func__, x, sec_bat_get_fgreset());
-			if (!sec_bat_get_fgreset() && !battery->store_mode && battery->charging_enabled) {
+			if (!sec_bat_get_fgreset() && !battery->store_mode) {
 				value.intval = x;
 				psy_do_property(battery->pdata->fuelgauge_name, set,
 						POWER_SUPPLY_PROP_ENERGY_FULL_DESIGN, value);

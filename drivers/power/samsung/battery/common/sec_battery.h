@@ -1150,7 +1150,6 @@ struct sec_battery_info {
 
 	/* charging disabler */
 	bool charging_enabled;
-	bool charging_suspended;
 
 	/* usb suspend */
 	int prev_usb_conf;
