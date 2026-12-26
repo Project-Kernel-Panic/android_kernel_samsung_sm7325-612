@@ -63,13 +63,14 @@
 static struct proc_dir_entry *hd_nta_dir;
 static struct proc_dir_entry *hyperdrake_dir;
 
-static pid_t g_current_target_pid = 0;
+static struct pid *current_target;
 static DEFINE_MUTEX(g_proc_lock);
 
 static ssize_t nta_pid_write(struct file *file, const char __user *buf, size_t count, loff_t *ppos)
 {
     char kbuf[HD_MAX_KBUF_PID];
     pid_t pid;
+    struct pid *target;
     int ret;
 
     if (count >= sizeof(kbuf))
@@ -83,17 +84,29 @@ static ssize_t nta_pid_write(struct file *file, const char __user *buf, size_t c
     if (ret)
         return ret;
 
+    if (pid < 0)
+        return -EINVAL;
+    target = pid ? find_get_pid(pid) : NULL;
     mutex_lock(&g_proc_lock);
-    g_current_target_pid = pid;
+    if (current_target && current_target != target)
+        ret = hd_reset_affinity(pid_nr(current_target));
+    if (!ret) {
+        swap(current_target, target);
+        if (pid && !current_target)
+            ret = -ESRCH;
+    }
     mutex_unlock(&g_proc_lock);
+    put_pid(target);
 
+    if (ret)
+        return ret;
     return count;
 }
 
 static int nta_pid_show(struct seq_file *m, void *v)
 {
     mutex_lock(&g_proc_lock);
-    seq_printf(m, "%d\n", g_current_target_pid);
+    seq_printf(m, "%d\n", pid_nr(current_target));
     mutex_unlock(&g_proc_lock);
     return 0;
 }
@@ -116,6 +129,7 @@ static ssize_t nta_affinity_write(struct file *file, const char __user *buf, siz
     struct cpumask mask;
     pid_t pid = 0;
     pid_t parsed_pid = 0;
+    struct pid *target;
     int ret;
 
     if (count > HD_MAX_KBUF_AFFINITY) {
@@ -153,9 +167,6 @@ static ssize_t nta_affinity_write(struct file *file, const char __user *buf, siz
     } else {
         comm_str = token1;
         mask_str = token2;
-        mutex_lock(&g_proc_lock);
-        pid = g_current_target_pid;
-        mutex_unlock(&g_proc_lock);
     }
 
     cpumask_clear(&mask);
@@ -171,7 +182,11 @@ static ssize_t nta_affinity_write(struct file *file, const char __user *buf, siz
     }
     cpumask_and(&mask, &mask, cpu_possible_mask);
 
-    ret = hd_set_affinity(pid, comm_str, &mask);
+    mutex_lock(&g_proc_lock);
+    target = pid ? find_get_pid(pid) : get_pid(current_target);
+    ret = target ? hd_set_affinity(target, comm_str, &mask) : -ESRCH;
+    put_pid(target);
+    mutex_unlock(&g_proc_lock);
     kfree(kbuf);
 
     if (ret < 0 && ret != -ENOENT)
@@ -192,20 +207,20 @@ static ssize_t nta_reset_write(struct file *file, const char __user *buf, size_t
         return -EINVAL;
     }
 
-    if (count > 0 && !copy_from_user(kbuf, buf, count)) {
-        kbuf[count] = '\0';
-        if (kstrtoint(strim(kbuf), HD_RADIX_DEC, &pid) != 0) {
-            pid = 0;
-        }
+    if (copy_from_user(kbuf, buf, count))
+        return -EFAULT;
+    kbuf[count] = '\0';
+    if (kstrtoint(strim(kbuf), HD_RADIX_DEC, &pid) || pid < 0)
+        return -EINVAL;
+    mutex_lock(&g_proc_lock);
+    if (pid <= 1)
+        pid = pid_nr(current_target);
+    ret = pid > 0 ? hd_reset_affinity(pid) : 0;
+    if (!ret && pid == pid_nr(current_target)) {
+        put_pid(current_target);
+        current_target = NULL;
     }
-
-    if (pid <= 1) {
-        mutex_lock(&g_proc_lock);
-        pid = g_current_target_pid;
-        mutex_unlock(&g_proc_lock);
-    }
-
-    ret = hd_reset_affinity(pid);
+    mutex_unlock(&g_proc_lock);
     if (ret != 0) {
         return ret;
     }
@@ -222,13 +237,15 @@ static int hyperdrake_stats_show(struct seq_file *m, void *v)
     pid_t target_pid;
 
     mutex_lock(&g_proc_lock);
-    target_pid = g_current_target_pid;
+    target_pid = pid_nr(current_target);
     mutex_unlock(&g_proc_lock);
 
     seq_printf(m, "hyperdrake version: %s\n", HD_VERSION);
     seq_printf(m, "target_pid: %d\n", target_pid);
     seq_printf(m, "affinity_sets: %lld\n", (long long)atomic64_read(&g_hd_stats.affinity_set_count));
     seq_printf(m, "affinity_resets: %lld\n", (long long)atomic64_read(&g_hd_stats.reset_count));
+    seq_printf(m, "changed_threads: %lld\n", (long long)atomic64_read(&g_hd_stats.changed_threads));
+    seq_printf(m, "restored_threads: %lld\n", (long long)atomic64_read(&g_hd_stats.restored_threads));
     return 0;
 }
 
@@ -263,4 +280,5 @@ void hd_proc_exit(void)
 
     if (hyperdrake_dir)
         remove_proc_subtree(HD_PROC_HYPERDRAKE_DIR, NULL);
+    put_pid(current_target);
 }
