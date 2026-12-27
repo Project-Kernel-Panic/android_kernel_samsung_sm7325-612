@@ -57,16 +57,9 @@ u64 walt_cpufreq_get_cpu_cycle_counter(int cpu, u64 wc)
 	val = readl_relaxed(data->base +
 					soc_data->reg_cycle_cntr + offset);
 
-	if (val < cpu_counter->prev_cycle_counter) {
-		/* Handle counter overflow */
-		cpu_counter->total_cycle_counter += UINT_MAX -
-			cpu_counter->prev_cycle_counter + val;
-		cpu_counter->prev_cycle_counter = val;
-	} else {
-		cpu_counter->total_cycle_counter += val -
-			cpu_counter->prev_cycle_counter;
-		cpu_counter->prev_cycle_counter = val;
-	}
+	cpu_counter->total_cycle_counter +=
+		(u32)(val - cpu_counter->prev_cycle_counter);
+	cpu_counter->prev_cycle_counter = val;
 	cycle_counter_ret = cpu_counter->total_cycle_counter;
 	spin_unlock_irqrestore(&cpu_counter->lock, flags);
 
