@@ -1376,6 +1376,10 @@ config CHECKPOINT_RESTORE
 
 	  If unsure, say N here.
 
+if ARM64 && ARCH_QCOM
+source "kernel/sched/walt/Kconfig"
+endif
+
 config SCHED_BORE
 	bool "Burst-Oriented Response Enhancer"
 	default y
