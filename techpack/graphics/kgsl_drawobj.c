@@ -47,12 +47,7 @@ static void syncobj_destroy_object(struct kgsl_drawobj *drawobj)
 		struct kgsl_drawobj_sync_event *event = &syncobj->synclist[i];
 
 		if (event->type == KGSL_CMD_SYNCPOINT_TYPE_FENCE) {
-			struct event_fence_info *priv = event->priv;
-
-			if (priv) {
-				kfree(priv->fences);
-				kfree(priv);
-			}
+			kfree(event->priv);
 
 			if (event->handle) {
 				struct kgsl_sync_fence_cb *kcb = event->handle;

@@ -883,17 +883,11 @@ void kgsl_get_fence_info(struct kgsl_drawobj_sync_event *event)
 		fences = &fence;
 	}
 
-	info_ptr = kzalloc(sizeof(*info_ptr), GFP_KERNEL);
+	info_ptr = kzalloc(struct_size(info_ptr, fences, num_fences), GFP_KERNEL);
 	if (!info_ptr)
 		goto count;
 
-	info_ptr->fences = kcalloc(num_fences, sizeof(struct fence_info),
-			GFP_KERNEL);
-	if (info_ptr->fences == NULL) {
-		kfree(info_ptr);
-		goto count;
-	}
-
+	info_ptr->num_fences = num_fences;
 	for (i = 0; i < num_fences; i++) {
 		struct dma_fence *f = fences[i];
 		struct fence_info *fi = &info_ptr->fences[i];
@@ -903,7 +897,6 @@ void kgsl_get_fence_info(struct kgsl_drawobj_sync_event *event)
 		kgsl_count_hw_fences(event, f);
 	}
 
-	info_ptr->num_fences = num_fences;
 	smp_store_release(&event->priv, info_ptr);
 	return;
 count:
