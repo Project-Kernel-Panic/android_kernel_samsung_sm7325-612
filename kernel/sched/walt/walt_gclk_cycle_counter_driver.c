@@ -43,20 +43,8 @@ u64 walt_get_ncc_gclk_cycle_counter(int cpu, u64 wc)
 
 	val = readq_relaxed(data->base);
 
-	if (val < ncc_counter->prev_cycle_counter) {
-		/* Handle counter overflow.
-		 * Most likely will not occur
-		 * for 64 bit counter, but
-		 * handling for completeness.
-		 */
-		ncc_counter->total_cycle_counter += U64_MAX -
-			ncc_counter->prev_cycle_counter + val;
-		ncc_counter->prev_cycle_counter = val;
-	} else {
-		ncc_counter->total_cycle_counter += val -
-			ncc_counter->prev_cycle_counter;
-		ncc_counter->prev_cycle_counter = val;
-	}
+	ncc_counter->total_cycle_counter += val - ncc_counter->prev_cycle_counter;
+	ncc_counter->prev_cycle_counter = val;
 	cycle_counter_ret = ncc_counter->total_cycle_counter;
 	spin_unlock_irqrestore(&ncc_counter->lock, flags);
 
