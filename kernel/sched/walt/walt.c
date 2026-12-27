@@ -3533,19 +3533,28 @@ static void walt_update_cluster_topology(void)
 	walt_clusters_parsed = true;
 }
 
-static void walt_init_cycle_counter(void)
+static int walt_init_cycle_counter(void)
 {
-	char *walt_cycle_cntr_path = "/soc/walt";
-	struct device_node *np = NULL;
+	struct device_node *np;
+	int ret;
 
 	if (soc_feat(SOC_ENABLE_SW_CYCLE_COUNTER_BIT)) {
 		walt_cycle_counter_init();
 	} else {
-		np = of_find_node_by_path(walt_cycle_cntr_path);
-		of_platform_populate(np, NULL, NULL, NULL);
+		np = of_find_node_by_path("/soc/walt");
+		if (!np)
+			return -ENODEV;
+		ret = of_platform_populate(np, NULL, NULL, NULL);
+		of_node_put(np);
+		if (ret)
+			return ret;
 	}
 
-	wait_for_completion_interruptible(&walt_get_cycle_counts_cb_completion);
+	/* Population creates devices; only the provider signals readiness. */
+	if (!wait_for_completion_timeout(&walt_get_cycle_counts_cb_completion, 5 * HZ))
+		return -ETIMEDOUT;
+
+	return use_cycle_counter && walt_get_cycle_counts_cb ? 0 : -ENODEV;
 }
 
 static void transfer_busy_time(struct rq *rq,
@@ -5719,37 +5728,46 @@ static void android_rvh_update_thermal_stats(void *unused, int cpu)
 	update_instruction_data(UPDATE_THERMAL_STATS);
 }
 
-static DECLARE_COMPLETION(rebuild_domains_completion);
-static void rebuild_sd_workfn(struct work_struct *work);
-static DECLARE_WORK(rebuild_sd_work, rebuild_sd_workfn);
-
-/** rebuild_sd_workfn
- *
- * rebuild the sched domains (and therefore the perf
- * domains). It is absolutely necessary that the
- * em_pds are created for each cpu device before
- * proceeding, and this must complete for walt to
- * function properly.
- */
-static void rebuild_sd_workfn(struct work_struct *work)
+static bool walt_domains_ready(void)
 {
 	int cpu;
-	struct device *cpu_dev;
+	bool ready = true;
 
+	rcu_read_lock();
+	for_each_cpu(cpu, cpu_active_mask) {
+		struct root_domain *rd = rcu_dereference(cpu_rq(cpu)->rd);
+
+		if (!rd || !rcu_access_pointer(rd->pd)) {
+			ready = false;
+			break;
+		}
+	}
+	rcu_read_unlock();
+	return ready;
+}
+
+static int walt_prepare_domains(void)
+{
+	unsigned long deadline = jiffies + 5 * HZ;
+	int cpu;
+
+	/* Wait in the init worker, without requeueing work indefinitely. */
 	for_each_possible_cpu(cpu) {
-		cpu_dev = get_cpu_device(cpu);
-		if (cpu_dev->em_pd)
-			continue;
+		struct device *dev = get_cpu_device(cpu);
 
-		WARN_ONCE(true, "must wait for perf domains to be created");
-		schedule_work(&rebuild_sd_work);
-
-		/* do not rebuild domains yet, and do not complete this action */
-		return;
+		while (!dev || !READ_ONCE(dev->em_pd)) {
+			if (time_after_eq(jiffies, deadline)) {
+				pr_err("WALT: CPU%d energy model unavailable\n", cpu);
+				return -ETIMEDOUT;
+			}
+			msleep(100);
+			dev = get_cpu_device(cpu);
+		}
 	}
 
-	rebuild_sched_domains();
-	complete(&rebuild_domains_completion);
+	if (!walt_domains_ready())
+		rebuild_sched_domains();
+	return walt_domains_ready() ? 0 : -ENODEV;
 }
 
 static void android_vh_dup_task_struct(void *unused, struct task_struct *tsk,
@@ -6028,7 +6046,7 @@ static int walt_init_stop_handler(void *data)
 static void walt_init(struct work_struct *work)
 {
 	static atomic_t already_inited = ATOMIC_INIT(0);
-	struct root_domain *rd = cpu_rq(cpumask_first(cpu_active_mask))->rd;
+	int ret;
 
 	if (IS_ENABLED(CONFIG_ARM64_AMU_EXTN))
 		cpu_has_amu_support =
@@ -6054,23 +6072,37 @@ static void walt_init(struct work_struct *work)
 	walt_halt_init();
 	walt_mvp_lock_ordering_init();
 
-	wait_for_completion_interruptible(&tick_sched_clock_completion);
-
-	if (!rcu_access_pointer(rd->pd)) {
-		/*
-		 * perf domains not properly configured.  this is a must as
-		 * create_freq_to_cost depends on rd->pd being properly
-		 * initialized.
-		 */
-		schedule_work(&rebuild_sd_work);
-		wait_for_completion_interruptible(&rebuild_domains_completion);
+	if (!wait_for_completion_timeout(&tick_sched_clock_completion, 5 * HZ)) {
+		pr_err("WALT: timed out waiting for scheduler tick\n");
+		return;
 	}
 
+	ret = walt_prepare_domains();
+	if (ret) {
+		pr_err("WALT: performance domains unavailable: %d\n", ret);
+		return;
+	}
 	walt_update_cluster_topology();
+	if (!walt_clusters_parsed) {
+		pr_err("WALT: incomplete cluster topology\n");
+		return;
+	}
 	walt_config();
-	walt_init_cycle_counter();
+	ret = walt_init_cycle_counter();
+	if (ret) {
+		pr_err("WALT: cycle counter initialization failed: %d\n", ret);
+		return;
+	}
 
-	stop_machine(walt_init_stop_handler, NULL, NULL);
+	if (!walt_domains_ready()) {
+		pr_err("WALT: lost performance domains during initialization\n");
+		return;
+	}
+	ret = stop_machine(walt_init_stop_handler, NULL, NULL);
+	if (ret) {
+		pr_err("WALT: activation failed: %d\n", ret);
+		return;
+	}
 
 	walt_register_sysctl();
 	walt_register_debugfs();
