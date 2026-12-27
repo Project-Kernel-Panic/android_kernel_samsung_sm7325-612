@@ -33,5 +33,10 @@ obj-y += fair.o
 obj-y += build_policy.o
 obj-y += build_utility.o
 obj-$(CONFIG_SCHED_BORE) += bore.o
+ifdef CONFIG_SCHED_WALT
+# Qualcomm's walt.h includes kernel/sched/sched.h from the source root.
+subdir-ccflags-y += -I$(srctree)
+endif
+obj-$(CONFIG_SCHED_WALT) += walt/
 obj-$(CONFIG_ANDROID_VENDOR_HOOKS) += vendor_hooks.o
 obj-$(CONFIG_SCHED_RT_INVARIANT_TEST) += test_ksched_football.o
