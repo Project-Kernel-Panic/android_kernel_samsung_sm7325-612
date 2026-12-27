@@ -6,6 +6,7 @@
 #include <linux/mount.h>
 #include <linux/ksm.h>
 #include <linux/seq_file.h>
+#include <linux/hex.h>
 #include <linux/highmem.h>
 #include <linux/ptrace.h>
 #include <linux/slab.h>
@@ -511,20 +512,41 @@ static void get_vma_name(struct vm_area_struct *vma,
 	}
 }
 
+/* Eight digits minimum, with no upper bound tied to the user VA size. */
+static inline char *maps_hex(char *out, u64 value)
+{
+	if (value >> 32) {
+		int shift = round_down(fls64(value) - 1, 4);
+
+		for (; shift >= 32; shift -= 4)
+			*out++ = hex_asc[(value >> shift) & 0xf];
+	}
+	out = hex_byte_pack(out, value >> 24);
+	out = hex_byte_pack(out, value >> 16);
+	out = hex_byte_pack(out, value >> 8);
+	return hex_byte_pack(out, value);
+}
+
 static void show_vma_header_prefix(struct seq_file *m,
 				   unsigned long start, unsigned long end,
 				   vm_flags_t flags, unsigned long long pgoff,
 				   dev_t dev, unsigned long ino)
 {
+	/* Three full-width hexadecimal numbers, four flags and three separators. */
+	char buf[3 * 16 + 4 + 3], *p;
+
 	seq_setwidth(m, 25 + sizeof(void *) * 6 - 1);
-	seq_put_hex_ll(m, NULL, start, 8);
-	seq_put_hex_ll(m, "-", end, 8);
-	seq_putc(m, ' ');
-	seq_putc(m, flags & VM_READ ? 'r' : '-');
-	seq_putc(m, flags & VM_WRITE ? 'w' : '-');
-	seq_putc(m, flags & VM_EXEC ? 'x' : '-');
-	seq_putc(m, flags & VM_MAYSHARE ? 's' : 'p');
-	seq_put_hex_ll(m, " ", pgoff, 8);
+	p = maps_hex(buf, start);
+	*p++ = '-';
+	p = maps_hex(p, end);
+	*p++ = ' ';
+	*p++ = flags & VM_READ ? 'r' : '-';
+	*p++ = flags & VM_WRITE ? 'w' : '-';
+	*p++ = flags & VM_EXEC ? 'x' : '-';
+	*p++ = flags & VM_MAYSHARE ? 's' : 'p';
+	*p++ = ' ';
+	p = maps_hex(p, pgoff);
+	seq_write(m, buf, p - buf);
 	seq_put_hex_ll(m, " ", MAJOR(dev), 2);
 	seq_put_hex_ll(m, ":", MINOR(dev), 2);
 	seq_put_decimal_ull(m, " ", ino);
