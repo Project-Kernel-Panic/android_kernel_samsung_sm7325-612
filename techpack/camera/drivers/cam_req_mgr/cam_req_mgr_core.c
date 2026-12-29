@@ -3341,8 +3341,7 @@ static int cam_req_mgr_cb_notify_timer(
 		goto end;
 	}
 
-	link = (struct cam_req_mgr_core_link *)
-		cam_get_device_priv(timer_data->link_hdl);
+	link = cam_get_link_priv(timer_data->link_hdl);
 	if (!link) {
 		CAM_DBG(CAM_CRM, "link ptr NULL %x", timer_data->link_hdl);
 		rc = -EINVAL;
@@ -3396,8 +3395,7 @@ static int cam_req_mgr_cb_notify_stop(
 		goto end;
 	}
 
-	link = (struct cam_req_mgr_core_link *)
-		cam_get_device_priv(stop_info->link_hdl);
+	link = cam_get_link_priv(stop_info->link_hdl);
 	if (!link) {
 		CAM_DBG(CAM_CRM, "link ptr NULL %x", stop_info->link_hdl);
 		rc = -EINVAL;
@@ -3411,8 +3409,11 @@ static int cam_req_mgr_cb_notify_stop(
 		rc = -EPERM;
 		goto end;
 	}
-	crm_timer_reset(link->watchdog);
-	link->watchdog->pause_timer = true;
+	/* A link can be ready before activation installs its SOF timer. */
+	if (link->watchdog) {
+		link->watchdog->pause_timer = true;
+		crm_timer_reset(link->watchdog);
+	}
 	spin_unlock_bh(&link->link_state_spin_lock);
 
 	task = cam_req_mgr_workq_get_task(link->workq);
@@ -4298,7 +4299,7 @@ int cam_req_mgr_sync_config(
 			goto done;
 		}
 
-		link[i] = cam_get_device_priv(sync_info->link_hdls[i]);
+		link[i] = cam_get_link_priv(sync_info->link_hdls[i]);
 		if (!link[i]) {
 			CAM_ERR(CAM_CRM, "link%d NULL pointer", i);
 			rc = -EINVAL;
@@ -4471,7 +4472,8 @@ int cam_req_mgr_link_control(struct cam_req_mgr_link_control *control)
 				CAM_ERR(CAM_CRM,
 					"SOF timer start fails: link=0x%x",
 					link->link_hdl);
-				rc = -EFAULT;
+				mutex_unlock(&link->lock);
+				break;
 			}
 			/* Pause the timer before sensor stream on */
 			link->watchdog->pause_timer = true;
