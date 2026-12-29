@@ -7902,7 +7902,9 @@ QDF_STATUS wma_vdev_create_set_param(struct wlan_objmgr_vdev *vdev)
 		goto error;
 	}
 
-	wma_vdev_set_cck_param(wma, vdev_id);
+	/* Discovery and control vdevs have no CCK configuration slot. */
+	if (wlan_get_mode_index_from_mode(opmode) != MAX_CCK_IDX)
+		wma_vdev_set_cck_param(wma, vdev_id);
 error:
 	return status;
 }
