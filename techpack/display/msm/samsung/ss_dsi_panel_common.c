@@ -884,8 +884,13 @@ void ss_event_frame_update_post(struct samsung_display_driver_data *vdd)
 
 		vdd->panel_lpm.need_self_grid = false;
 
-		if (ss_is_esd_check_enabled(vdd))
+		/* Unmask only after DISPLAY_ON and its post commands have completed. */
+		if (ss_is_esd_check_enabled(vdd)) {
 			vdd->esd_recovery.is_enabled_esd_recovery = true;
+			if (vdd->esd_recovery.esd_irq_enable)
+				vdd->esd_recovery.esd_irq_enable(true, true, vdd,
+							       ESD_MASK_PANEL_ON_OFF);
+		}
 
 		/* use recovery only when first booting */
 		if (vdd->use_flash_done_recovery) {
@@ -4127,15 +4132,6 @@ int ss_panel_on_post(struct samsung_display_driver_data *vdd)
 			usleep_range(34*1000, 34*1000);
 	}
 
-	/*
-	 * ESD Enable should be called after all the cmd's tx is done.
-	 * Some command may occur unexpected esd detect because of EL_ON signal control
-	 */
-	if (ss_is_esd_check_enabled(vdd)) {
-		if (vdd->esd_recovery.esd_irq_enable)
-			vdd->esd_recovery.esd_irq_enable(true, true, (void *)vdd, ESD_MASK_PANEL_ON_OFF);
-	}
-
 	ss_set_panel_state(vdd, PANEL_PWR_ON);
 
 	if (vdd->poc_driver.check_read_case)
@@ -6955,7 +6951,7 @@ static void set_lpm_br_values(struct samsung_display_driver_data *vdd)
 
 	table = &vdd->br_info.candela_map_table[AOD][vdd->panel_revision];
 
-	if (IS_ERR_OR_NULL(table->cd)) {
+	if (IS_ERR_OR_NULL(table->cd) || !table->tab_size) {
 		LCD_ERR(vdd, "No aod candela_map_table\n");
 		return;
 	}
@@ -6990,11 +6986,10 @@ static void set_lpm_br_values(struct samsung_display_driver_data *vdd)
 		}
 	};
 
-	/* AOD service set brightness based on aod candela map in config_display.xml.
-	 * If config_display.xml have unmatched value with samsung,aod_candela_map_table_revA,
-	 * prints error log.
-	 */
-	if (ss_is_panel_lpm(vdd) && vdd->br_info.common_br.bl_level != table->from[p])
+	/* AOD levels occupy inclusive ranges, not only their lower bounds. */
+	if (ss_is_panel_lpm(vdd) &&
+	    (vdd->br_info.common_br.bl_level < table->from[p] ||
+	     vdd->br_info.common_br.bl_level > table->end[p]))
 		LCD_ERR(vdd, "wrong aod candela map in config xml(from: %d, bl_level: %d/%d)\n",
 				from, vdd->br_info.common_br.bl_level, bl_level);
 
