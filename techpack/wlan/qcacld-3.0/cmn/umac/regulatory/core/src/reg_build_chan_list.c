@@ -3559,8 +3559,9 @@ void reg_compute_pdev_current_chan_list(struct wlan_regulatory_pdev_priv_obj
 						  pdev_priv_obj->
 						  cur_chan_list);
 
-	reg_update_max_bw_6ghz_chan(pdev_priv_obj->pdev_ptr,
-				    pdev_priv_obj->cur_chan_list);
+	if (pdev_priv_obj->band_capability & BIT(REG_BAND_6G))
+		reg_update_max_bw_6ghz_chan(pdev_priv_obj->pdev_ptr,
+					    pdev_priv_obj->cur_chan_list);
 
 	reg_populate_secondary_cur_chan_list(pdev_priv_obj);
 
