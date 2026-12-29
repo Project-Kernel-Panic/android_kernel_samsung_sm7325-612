@@ -3035,6 +3035,10 @@ reg_get_band_channel_list(struct wlan_objmgr_pdev *pdev,
 		return 0;
 	}
 
+	/* HAL probes individual bands even when the radio lacks that band. */
+	if (band_mask && !(band_mask & pdev_priv_obj->band_capability))
+		return 0;
+
 	return reg_get_band_from_cur_chan_list(pdev, band_mask, channel_list,
 					       pdev_priv_obj->cur_chan_list,
 					       false);
@@ -4124,8 +4128,8 @@ reg_skip_invalid_chan_freq(struct wlan_objmgr_pdev *pdev,
 		return QDF_STATUS_E_FAILURE;
 	}
 
-	ucfg_mlme_get_etsi_srd_chan_in_master_mode(psoc,
-						   &enable_srd_chan);
+	status = ucfg_mlme_get_etsi_srd_chan_in_master_mode(psoc,
+							    &enable_srd_chan);
 	if (QDF_IS_STATUS_ERROR(status)) {
 		reg_err("failed to get srd chan info");
 		return QDF_STATUS_E_FAILURE;
@@ -4165,7 +4169,11 @@ reg_skip_invalid_chan_freq(struct wlan_objmgr_pdev *pdev,
 
 		for (chan_enum = 0; chan_enum < *no_usable_channels;
 		     chan_enum++) {
-			if (iface_mode_mask & (1 << IFTYPE_NAN)) {
+			/* Earlier filters may have removed this mode or channel. */
+			if (!(res_msg[chan_enum].iface_mode_mask & iface_mode))
+				continue;
+
+			if (iface_mode == (1 << IFTYPE_NAN)) {
 				if (!wlan_is_nan_allowed_on_freq(pdev,
 				     res_msg[chan_enum].freq))
 					res_msg[chan_enum].iface_mode_mask &=
@@ -4178,8 +4186,7 @@ reg_skip_invalid_chan_freq(struct wlan_objmgr_pdev *pdev,
 						ap_pwr_mode);
 				if (wlan_reg_is_freq_indoor(
 				     pdev, res_msg[chan_enum].freq)) {
-					if (iface_mode_mask &
-						(1 << IFTYPE_P2P_GO)) {
+					if (iface_mode == (1 << IFTYPE_P2P_GO)) {
 						is_allowed =
 							reg_check_p2p_go_indoor_allowed(
 								psoc,
@@ -4213,6 +4220,9 @@ reg_skip_invalid_chan_freq(struct wlan_objmgr_pdev *pdev,
 								chan_enum);
 				}
 srd_check:
+				if (!(res_msg[chan_enum].iface_mode_mask & iface_mode))
+					continue;
+
 				if (!(enable_srd_chan & srd_mask) &&
 				    reg_is_etsi_srd_chan_for_freq(
 					pdev, res_msg[chan_enum].freq)) {
@@ -4222,9 +4232,15 @@ srd_check:
 						reg_remove_freq(res_msg,
 								chan_enum);
 				}
+				if (!(res_msg[chan_enum].iface_mode_mask & iface_mode))
+					continue;
+
 				reg_update_list_for_dfs_channel(pdev, res_msg,
 								chan_enum,
 								iface_mode);
+				if (!(res_msg[chan_enum].iface_mode_mask & iface_mode))
+					continue;
+
 				reg_update_list_for_passive_channel(
 								pdev, res_msg,
 								chan_enum,
