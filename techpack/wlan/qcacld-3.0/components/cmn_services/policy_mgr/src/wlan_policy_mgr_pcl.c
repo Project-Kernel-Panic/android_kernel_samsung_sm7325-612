@@ -1638,26 +1638,26 @@ static QDF_STATUS policy_mgr_pcl_modification_for_sap(
 		pcl_len = *len;
 	}
 
-	vdev = wlan_objmgr_get_vdev_by_id_from_psoc(psoc, vdev_id,
-						    WLAN_POLICY_MGR_ID);
-	if (!vdev) {
-		policy_mgr_err("Invalid vdev Context");
-		status = QDF_STATUS_E_FAILURE;
-		return status;
-	}
-	if (mode == PM_SAP_MODE &&
-	    policy_mgr_is_sap_mandatory_channel_set(psoc, vdev)) {
-		status = policy_mgr_modify_sap_pcl_based_on_mandatory_channel(
-				psoc, vdev, pcl_channels, pcl_weight,
-				len);
+	/* Regulatory usable-channel queries run before a SAP vdev exists. */
+	if (mode == PM_SAP_MODE && vdev_id != WLAN_INVALID_VDEV_ID) {
+		vdev = wlan_objmgr_get_vdev_by_id_from_psoc(psoc, vdev_id,
+							    WLAN_POLICY_MGR_ID);
+		if (!vdev) {
+			policy_mgr_err("Invalid vdev Context");
+			return QDF_STATUS_E_FAILURE;
+		}
+		status = QDF_STATUS_SUCCESS;
+		if (policy_mgr_is_sap_mandatory_channel_set(psoc, vdev))
+			status = policy_mgr_modify_sap_pcl_based_on_mandatory_channel(psoc, vdev,
+										      pcl_channels,
+										      pcl_weight,
+										      len);
+		wlan_objmgr_vdev_release_ref(vdev, WLAN_POLICY_MGR_ID);
 		if (QDF_IS_STATUS_ERROR(status)) {
 			policy_mgr_err("failed to get mandatory modified pcl for SAP");
-			wlan_objmgr_vdev_release_ref(vdev, WLAN_POLICY_MGR_ID);
 			return status;
 		}
 	}
-	wlan_objmgr_vdev_release_ref(vdev, WLAN_POLICY_MGR_ID);
-	vdev = NULL;
 	if (pcl_len != *len) {
 		mandatory_modified_pcl = true;
 		pcl_len = *len;
