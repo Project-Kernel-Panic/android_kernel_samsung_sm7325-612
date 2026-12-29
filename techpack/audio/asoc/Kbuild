@@ -257,6 +257,7 @@ endif
 	PLATFORM_OBJS += msm-pcm-q6-v2.o
 	ifdef CONFIG_BOARD_AUTO_AUDIO
 		PLATFORM_OBJS += msm-pcm-routing-auto.o
+		CFLAGS_msm-pcm-q6-v2.o += -DHAVE_ADM_CALLBACK_MIXER
 	else
 		PLATFORM_OBJS += msm-pcm-routing-v2.o
 		PLATFORM_OBJS += msm-pcm-voice-v2.o

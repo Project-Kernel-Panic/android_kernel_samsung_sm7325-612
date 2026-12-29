@@ -1099,7 +1099,9 @@ static int msm_pcm_open(struct snd_soc_component *component, struct snd_pcm_subs
 
 	if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK) {
 		msm_adsp_init_mixer_ctl_pp_event_queue(soc_prtd);
+#ifdef HAVE_ADM_CALLBACK_MIXER
 		msm_adsp_init_mixer_ctl_adm_pp_event_queue(soc_prtd);
+#endif
 	}
 
 	/* Vote to update the Rx thread priority to RT Thread for playback */
@@ -1287,7 +1289,9 @@ static int msm_pcm_playback_close(struct snd_pcm_substream *substream)
 	msm_pcm_routing_dereg_phy_stream(soc_prtd->dai_link->id,
 						SNDRV_PCM_STREAM_PLAYBACK);
 	msm_adsp_clean_mixer_ctl_pp_event_queue(soc_prtd);
+#ifdef HAVE_ADM_CALLBACK_MIXER
 	msm_adsp_clean_mixer_ctl_adm_pp_event_queue(soc_prtd);
+#endif
 	kfree(prtd);
 	runtime->private_data = NULL;
 	mutex_unlock(&pdata->lock);
