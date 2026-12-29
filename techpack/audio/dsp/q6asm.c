@@ -871,32 +871,6 @@ done:
 	return result;
 }
 
-static struct cal_block_data *q6asm_find_cal_by_app_type(int cal_index,
-							  int app_type)
-{
-	struct list_head *ptr, *next;
-	struct cal_block_data *cal_block = NULL;
-	struct audio_cal_info_audstrm *audstrm_info = NULL;
-
-	pr_debug("%s\n", __func__);
-
-	list_for_each_safe(ptr, next,
-			&cal_data[cal_index]->cal_blocks) {
-
-		cal_block = list_entry(ptr,
-				struct cal_block_data, list);
-
-		if (cal_index == ASM_AUDSTRM_CAL) {
-			audstrm_info = cal_block->cal_info;
-			if (audstrm_info->app_type == app_type)
-				return cal_block;
-		}
-	}
-	pr_err("%s: Can't find ASM Cal for cal_index %d app_type %d\n",
-			__func__, cal_index, app_type);
-	return NULL;
-}
-
 static bool is_q6asm_topology_cal_send_by_v6(int path, int usecase)
 {
 	struct list_head *ptr, *next;
@@ -926,6 +900,7 @@ static struct cal_block_data *q6asm_find_cal_by_buf_number(int cal_index,
 {
 	struct list_head *ptr, *next;
 	struct cal_block_data *cal_block = NULL;
+	struct cal_block_data *app_match = NULL;
 	struct audio_cal_info_audstrm *audstrm_info = NULL;
 	int buffer_idx_w_path = usecase;
 
@@ -942,16 +917,22 @@ static struct cal_block_data *q6asm_find_cal_by_buf_number(int cal_index,
 
 		if (cal_index == ASM_AUDSTRM_CAL) {
 			audstrm_info = cal_block->cal_info;
-			if ((audstrm_info->app_type == app_type) &&
-				(cal_block->buffer_number == buffer_idx_w_path)) {
-					return cal_block;
-			}
+			if (audstrm_info->app_type != app_type)
+				continue;
+			/* Preserve the first app-only match for legacy ACDB. */
+			if (!app_match)
+				app_match = cal_block;
+			if (cal_block->buffer_number == buffer_idx_w_path)
+				return cal_block;
 		} else {
 			if (cal_block->buffer_number == buffer_idx_w_path) {
 					return cal_block;
 			}
 		}
 	}
+	if (app_match)
+		return app_match;
+
 	pr_err("%s: Can't find ASM Cal for cal_index %d app_type %d buffer_number %d\n",
 			__func__, cal_index, app_type, buffer_idx_w_path);
 
@@ -11466,19 +11447,11 @@ int q6asm_send_cal(struct audio_client *ac)
 
 	memset(&mem_hdr, 0, sizeof(mem_hdr));
 	mutex_lock(&cal_data[ASM_AUDSTRM_CAL]->lock);
-	cal_block = NULL;
-	if (!list_is_singular(&cal_data[ASM_AUDSTRM_CAL]->cal_blocks))
-		cal_block = q6asm_find_cal_by_buf_number(ASM_AUDSTRM_CAL, ac->app_type,
-							 path, ac->fedai_id);
-	if (cal_block == NULL) {
-		pr_debug("%s: Couldn't find cal_block with buf_number, re-routing "
-			"search using app_type only\n", __func__);
-		cal_block = q6asm_find_cal_by_app_type(ASM_AUDSTRM_CAL, ac->app_type);
-		if (cal_block == NULL) {
-			pr_err("%s: cal_block is NULL\n",
-				__func__);
-			goto unlock;
-		}
+	cal_block = q6asm_find_cal_by_buf_number(ASM_AUDSTRM_CAL, ac->app_type,
+						 path, ac->fedai_id);
+	if (!cal_block) {
+		pr_err("%s: cal_block is NULL\n", __func__);
+		goto unlock;
 	}
 	if (cal_utils_is_cal_stale(cal_block)) {
 		rc = 0; /* not error case */
