@@ -11397,7 +11397,10 @@ static int q6asm_get_asm_topology_apptype(struct q6asm_cal_info *cal_info, struc
 			goto unlock;
 		}
 	} else {
-		cal_block = q6asm_find_cal_by_buf_number(ASM_TOPOLOGY_CAL, 0, 0, path);
+		if (list_is_singular(&cal_data[ASM_TOPOLOGY_CAL]->cal_blocks))
+			cal_block = cal_utils_get_only_cal_block(cal_data[ASM_TOPOLOGY_CAL]);
+		else
+			cal_block = q6asm_find_cal_by_buf_number(ASM_TOPOLOGY_CAL, 0, 0, path);
 		if (cal_block == NULL) {
 			pr_debug("%s: Couldn't find cal_block with buf_number, re-routing "
 				"search using CAL type only\n", __func__);
@@ -11463,7 +11466,10 @@ int q6asm_send_cal(struct audio_client *ac)
 
 	memset(&mem_hdr, 0, sizeof(mem_hdr));
 	mutex_lock(&cal_data[ASM_AUDSTRM_CAL]->lock);
-	cal_block = q6asm_find_cal_by_buf_number(ASM_AUDSTRM_CAL, ac->app_type, path, ac->fedai_id);
+	cal_block = NULL;
+	if (!list_is_singular(&cal_data[ASM_AUDSTRM_CAL]->cal_blocks))
+		cal_block = q6asm_find_cal_by_buf_number(ASM_AUDSTRM_CAL, ac->app_type,
+							 path, ac->fedai_id);
 	if (cal_block == NULL) {
 		pr_debug("%s: Couldn't find cal_block with buf_number, re-routing "
 			"search using app_type only\n", __func__);
