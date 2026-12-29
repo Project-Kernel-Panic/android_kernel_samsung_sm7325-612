@@ -96,6 +96,7 @@ void cam_req_mgr_process_workq(struct work_struct *w)
 	int32_t                        i = CRM_TASK_PRIORITY_0;
 	unsigned long                  flags = 0;
 	ktime_t                        curr_time;
+	ktime_t                        scheduled;
 
 	if (!w) {
 		CAM_ERR(CAM_CRM, "NULL task pointer can not schedule");
@@ -104,9 +105,11 @@ void cam_req_mgr_process_workq(struct work_struct *w)
 	workq = (struct cam_req_mgr_core_workq *)
 		container_of(w, struct cam_req_mgr_core_workq, work);
 
+	WORKQ_ACQUIRE_LOCK(workq, flags);
+	scheduled = workq->workq_scheduled_ts;
+	WORKQ_RELEASE_LOCK(workq, flags);
 	cam_common_util_thread_switch_delay_detect(
-		"CRM workq schedule",
-		workq->workq_scheduled_ts,
+		"CRM workq schedule", scheduled,
 		CAM_WORKQ_SCHEDULE_TIME_THRESHOLD);
 	curr_time = ktime_get();
 	while (i < CRM_TASK_PRIORITY_MAX) {
@@ -175,8 +178,9 @@ int cam_req_mgr_workq_enqueue_task(struct crm_workq_task *task,
 	CAM_DBG(CAM_CRM, "enq task %pK pending_cnt %d",
 		task, atomic_read(&workq->task.pending_cnt));
 
-	queue_work(workq->job, &workq->work);
-	workq->workq_scheduled_ts = ktime_get();
+	/* Coalesced requests must not reset the pending work's timestamp. */
+	if (queue_work(workq->job, &workq->work))
+		workq->workq_scheduled_ts = ktime_get();
 	WORKQ_RELEASE_LOCK(workq, flags);
 end:
 	return rc;
