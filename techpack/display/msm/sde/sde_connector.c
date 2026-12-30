@@ -1078,7 +1078,9 @@ static bool _sde_connector_finger_mask_force_off(struct samsung_display_driver_d
 	bool dropped = false;
 
 	mutex_lock(&vdd->vrr.vrr_lock);
-	if (vdd->finger_mask && (!sysfs_only || READ_ONCE(ichthys_mask_by_sysfs))) {
+	/* A new press may have rearmed the timeout while this worker waited. */
+	if (vdd->finger_mask && (!sysfs_only || (READ_ONCE(ichthys_mask_by_sysfs) &&
+			time_after_eq(jiffies, READ_ONCE(ichthys_mask_sysfs_deadline))))) {
 		SDE_ERROR("[FINGER_MASK] safety net: mask on with no holder (%s), forcing off\n", why);
 		vdd->br_info.common_br.finger_mask_bl_level = 0;
 		vdd->finger_mask_updated = true;
@@ -1098,9 +1100,6 @@ static void _sde_connector_finger_mask_wd_fn(struct work_struct *work)
 
 	if (!vdd)
 		return;
-	if (READ_ONCE(ichthys_mask_by_sysfs) &&
-			time_before(jiffies, READ_ONCE(ichthys_mask_sysfs_deadline)))
-		return;	/* re-armed by a newer request, its own work is queued */
 	_sde_connector_finger_mask_force_off(vdd, true, "mask_brightness request timed out");
 }
 static DECLARE_DELAYED_WORK(ichthys_mask_wd, _sde_connector_finger_mask_wd_fn);
@@ -1195,39 +1194,34 @@ int sde_connector_pre_kickoff(struct drm_connector *connector)
 			 * sde_connector.c:906 + dsi_display.c:8631). While the committed
 			 * crtc state stages the FOD (UDFPS) dim layer, the mask is on at
 			 * level 331, as 5.4's sde_crtc_fod_atomic_check set it; when the
-			 * layer goes, it is switched off. Decided here, on the state being
+			 * layer goes, it releases its hold. Decided here, on the state being
 			 * kicked off, so the HBM DCS goes out in the kickoff of the first
 			 * frame with (without) the dim layer, as on 5.4.
 			 *
-			 * Both sources share vdd->finger_mask: the mask is wanted while the
-			 * FOD layer is shown OR the property is non-zero. The property only
-			 * acts on its edges, the FOD layer is level-triggered for "on"
-			 * (5.4: every check with the layer and no mask turned it on, e.g.
-			 * after ss_panel_off_post cleared it) and edge-triggered for "off",
-			 * so neither source cancels a mask the other one holds, and the
-			 * mask cannot stay on once both are gone.
+			 * A composition change can remove the FOD plane mid-capture.
+			 * Its falling edge must not cancel a bounded mask_brightness
+			 * hold. Only the explicit connector property takes that over.
+			 * Require a new edge to relight after release or timeout, even
+			 * if the last buffer is still being scanned out.
 			 */
 			fod = _sde_connector_fod_layer_active(connector);
 			fod_edge = fod != c_conn->ichthys_fod_layer;
 			prop_edge = finger_mask_state != c_conn->ichthys_finger_mask_prop;
 			c_conn->ichthys_fod_layer = fod;
 			c_conn->ichthys_finger_mask_prop = finger_mask_state;
-			want = fod || finger_mask_state != 0;
+			want = fod || finger_mask_state;
 			sysfs_req = xchg(&vdd->ichthys_sysfs_mask_req, 0);
-			/* a layer / property holder takes a sysfs-lit mask over: no time bound,
-			 * its own edge switches the mask off */
-			if (fod || finger_mask_state)
+			if (finger_mask_state)
 				WRITE_ONCE(ichthys_mask_by_sysfs, false);
 
 			if (sysfs_req) {
 				/* 0 = none, 1 = off, level + 1 = on (ss_finger_hbm_store) */
 				want = sysfs_req > 1;
-				if (!want) {
+				mutex_lock(&vdd->vrr.vrr_lock);
+				if (!want || finger_mask_state) {
 					WRITE_ONCE(ichthys_mask_by_sysfs, false);
 					cancel_delayed_work(&ichthys_mask_wd);
-				} else if (!fod && !finger_mask_state &&
-						(!vdd->finger_mask || READ_ONCE(ichthys_mask_by_sysfs))) {
-					/* sysfs is (or becomes) the only holder: bounded in time */
+				} else {
 					WRITE_ONCE(ichthys_mask_wd_vdd, vdd);
 					WRITE_ONCE(ichthys_mask_sysfs_deadline, jiffies +
 						msecs_to_jiffies(ICHTHYS_MASK_SYSFS_HOLD_MS));
@@ -1236,7 +1230,6 @@ int sde_connector_pre_kickoff(struct drm_connector *connector)
 						msecs_to_jiffies(ICHTHYS_MASK_SYSFS_HOLD_MS) + 1);
 				}
 				if (want != !!vdd->finger_mask) {
-					mutex_lock(&vdd->vrr.vrr_lock);
 					vdd->br_info.common_br.finger_mask_bl_level =
 						want ? sysfs_req - 1 : 0;
 					SDE_INFO("[FINGER_MASK] sysfs %d -> mask %d\n",
@@ -1245,15 +1238,15 @@ int sde_connector_pre_kickoff(struct drm_connector *connector)
 					vdd->finger_mask = want;
 					ss_send_hbm_fingermask_image_tx(vdd, vdd->finger_mask);
 					vdd->finger_mask_updated = false;
-					mutex_unlock(&vdd->vrr.vrr_lock);
 				}
-			} else if ((prop_edge || fod_edge || (fod && !vdd->finger_mask)) &&
+				mutex_unlock(&vdd->vrr.vrr_lock);
+			} else if ((prop_edge || fod_edge) && !READ_ONCE(ichthys_mask_by_sysfs) &&
 					want != !!vdd->finger_mask) {
 				mutex_lock(&vdd->vrr.vrr_lock);
 				vdd->br_info.common_br.finger_mask_bl_level = !want ? 0 :
 					(finger_mask_state > 1 ? finger_mask_state :
 					 ICHTHYS_FINGER_MASK_DEFAULT_LEVEL);
-				if (fod_edge || (fod && !vdd->finger_mask))
+				if (fod_edge)
 					/* same text as 5.4 sde_connector.c:908 */
 					SDE_INFO("[FINGER_MASK]updated finger mask mode %d (fod layer %d, property %u)\n",
 						want, fod, finger_mask_state);
@@ -1379,6 +1372,18 @@ void sde_connector_helper_bridge_post_disable(struct drm_connector *connector)
 	struct sde_connector *c_conn = NULL;
 	c_conn = to_sde_connector(connector);
 
+#if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
+	if (c_conn->connector_type == DRM_MODE_CONNECTOR_DSI) {
+		struct dsi_display *display = c_conn->display;
+		struct samsung_display_driver_data *vdd = display->panel->panel_private;
+
+		if (!display->poms_pending && vdd && vdd->support_optical_fingerprint) {
+			c_conn->ichthys_fod_layer = false;
+			WRITE_ONCE(ichthys_mask_by_sysfs, false);
+			cancel_delayed_work(&ichthys_mask_wd);
+		}
+	}
+#endif
 	c_conn->panel_dead = false;
 }
 
