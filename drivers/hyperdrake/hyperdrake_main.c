@@ -34,6 +34,11 @@ struct hd_saved {
 static DEFINE_HASHTABLE(saved_masks, 8);
 static unsigned int saved_count;
 
+unsigned int hd_saved_threads(void)
+{
+	return saved_count;
+}
+
 /* Serialized by g_proc_lock. A new application policy supersedes our mask. */
 static int hd_apply(struct task_struct *t, pid_t target, const struct cpumask *mask)
 {

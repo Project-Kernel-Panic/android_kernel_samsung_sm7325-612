@@ -17,7 +17,7 @@
 #include <linux/cpumask.h>
 
 #define HD_NAME "hyperdrake"
-#define HD_VERSION "1.2.0"
+#define HD_VERSION "1.3.0"
 
 #define HD_COMM_LEN 16
 #define HD_MAX_COMM_LEN 16
@@ -62,6 +62,7 @@ static inline struct task_struct *hd_find_task_by_vpid(pid_t nr)
 
 int hd_set_affinity(struct pid *target, const char *comm_name, const struct cpumask *mask);
 int hd_reset_affinity(pid_t pid);
+unsigned int hd_saved_threads(void);
 
 int hd_proc_init(void);
 void hd_proc_exit(void);
