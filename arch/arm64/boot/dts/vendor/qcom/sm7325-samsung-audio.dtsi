@@ -297,10 +297,11 @@
 	/*
 	 * Bluetooth SCO/A2DP back end. 5.4: qcom,wcn-bt = <1> (SLIMBUS_7 + btfmslim_slave).
 	 * The 6.12 lahaina.c has that table under #if 0 and reads qcom,wcn-btfm instead (same
-	 * SLIMBUS_7_RX/TX links plus SLIMBUS_8_TX). Set qcom,wcn-btfm = <1> only once a
-	 * btfmslim codec module is loaded, or the card never registers.
+	 * SLIMBUS_7_RX/TX links plus SLIMBUS_8_TX). bt_fm_slim is loaded from vendor
+	 * modules.load alongside bam_dma, slimbus and slim-qcom-ngd-ctrl.
 	 */
 	qcom,wcn-bt = <1>;
+	qcom,wcn-btfm = <1>;
 
 	qcom,audio-routing =
 		"AMIC1", "Analog Mic1",
