@@ -73,7 +73,6 @@
 
 #undef CREATE_TRACE_POINTS
 #include <trace/hooks/vmscan.h>
-#include <linux/mi_reclaim.h>
 #include <trace/hooks/mm.h>
 
 #undef CREATE_TRACE_POINTS
@@ -2665,10 +2664,6 @@ static void get_scan_count(struct lruvec *lruvec, struct scan_control *sc,
 
 
 	trace_android_vh_tune_swappiness(&swappiness);
-#ifdef CONFIG_MI_RECLAIM
-	if (mi_st())
-		swappiness = mi_reclaim_swappiness();
-#endif
 	/*
 	 * Global reclaim will swap to prevent OOM even with no
 	 * swappiness, but memcg users want to use this knob to
@@ -2743,10 +2738,6 @@ static void get_scan_count(struct lruvec *lruvec, struct scan_control *sc,
 	fraction[1] = fp;
 	denominator = ap + fp;
 out:
-#ifdef CONFIG_MI_RECLAIM
-	if (mi_reclaim(current->comm))
-		scan_balance = SCAN_ANON;
-#endif
 	trace_android_vh_tune_scan_type(&scan_balance);
 	for_each_evictable_lru(lru) {
 		bool file = is_file_lru(lru);
@@ -6989,32 +6980,6 @@ static bool throttle_direct_reclaim(gfp_t gfp_mask, struct zonelist *zonelist,
 out:
 	return false;
 }
-
-#ifdef CONFIG_MI_RECLAIM
-unsigned long mi_reclaim_global(unsigned long nr_to_reclaim, int reclaim_type)
-{
-	struct scan_control sc = {
-		.nr_to_reclaim = min(nr_to_reclaim, SWAP_CLUSTER_MAX),
-		.gfp_mask = GFP_HIGHUSER_MOVABLE,
-		.reclaim_idx = MAX_NR_ZONES - 1,
-		.order = 0,
-		.priority = DEF_PRIORITY,
-		.may_writepage = !!(reclaim_type & 4),
-		.may_unmap = !!(reclaim_type & 1),
-		.may_swap = !!(reclaim_type & 2),
-		.target_mem_cgroup = NULL,
-		.nodemask = NULL,
-	};
-	struct zonelist *zonelist = node_zonelist(numa_node_id(), sc.gfp_mask);
-	unsigned long nr_reclaimed;
-
-	set_task_reclaim_state(current, &sc.reclaim_state);
-	nr_reclaimed = do_try_to_free_pages(zonelist, &sc);
-	set_task_reclaim_state(current, NULL);
-
-	return nr_reclaimed;
-}
-#endif
 
 unsigned long try_to_free_pages(struct zonelist *zonelist, int order,
 				gfp_t gfp_mask, nodemask_t *nodemask)
