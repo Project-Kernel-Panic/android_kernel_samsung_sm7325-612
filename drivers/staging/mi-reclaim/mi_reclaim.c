@@ -14,8 +14,8 @@
  *   hard-coded 6.6 offset
  * - use 6.12 gfp_zone()/first_zones_zonelist() and the 5-argument
  *   try_to_free_mem_cgroup_pages()
- * - the out-of-tree xr_qi QoS provider is absent, so QoS boost is a no-op
- *   and is_qos_task() returns false
+ * - xr_qi supplies HyperOS 4 QoS classification (kern_qi_set_qos/is_qos_task)
+ *   through the shared <linux/xr_qi.h> API; no local no-op stubs remain
  * - built-in via CONFIG_MI_RECLAIM=y; no module load dependency
  */
 #include <linux/module.h>
@@ -46,6 +46,7 @@
 #include <trace/hooks/mm.h>
 #include <trace/hooks/vmscan.h>
 #include <trace/hooks/sched.h>
+#include <linux/xr_qi.h>
 #include <linux/sched/topology.h>
 #include <linux/stddef.h>
 
@@ -145,23 +146,6 @@ static_assert(offsetof(struct greclaim, adj) == 0x370);
 static inline unsigned long *mi_task_flags(struct task_struct *p)
 {
 	return (unsigned long *)&p->android_vendor_data1[0];
-}
-
-/*
- * HyperOS's xr_qi closed module provides scheduler QoS classification and
- * boost.  It is not present in this kernel/ROM, so the driver falls back to
- * its RT/important-pid/oom_score_adj classification without the QoS hint.
- */
-static inline void mi_kern_qi_set_qos(struct task_struct *p, int qos)
-{
-	(void)p;
-	(void)qos;
-}
-
-static inline bool mi_is_qos_task(struct task_struct *p)
-{
-	(void)p;
-	return false;
 }
 
 static noinline __used void tracing_mark_write(char *buf)
@@ -455,7 +439,8 @@ set_affinity:
 			int n;
 
 			set_current_state(TASK_RUNNING);
-			mi_kern_qi_set_qos(current, 0x26);
+			if (kern_qi_set_qos(current, 0x26))
+				pr_warn_once("mi_reclaim: failed to set refill QoS\n");
 			g_reclaim.refill_start_ms = ktime_get() / 1000000;
 			WRITE_ONCE(g_reclaim.refill_count, 0);
 			start = ktime_get();
@@ -970,7 +955,7 @@ static noinline __used bool is_important_process(enum important_proc_caller call
 			atomic64_inc(PS1G(caller, 1));
 		return true;
 	}
-	if (mi_is_qos_task(current)) {
+	if (is_qos_task(current)) {
 		if (PS_ON)
 			atomic64_inc(PS1G(caller, 3));
 		return true;

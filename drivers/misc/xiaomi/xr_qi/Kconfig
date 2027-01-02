@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0
+config XIAOMI_XR_QI
+	bool "Xiaomi HyperOS 4 QoS classification core"
+	depends on ANDROID_VENDOR_HOOKS && ANDROID_VENDOR_OEM_DATA
+	default y
+	help
+	  Minimal port of the HyperOS 4 xr_qi QoS classification and
+	  per-task lifecycle semantics: static/dynamic QoS levels, process
+	  rollup, task lifecycle hooks and QoS event notifications.
+	  Only classification is provided; binder/lock inheritance and
+	  Xiaomi's scheduler plugin are intentionally not imported.

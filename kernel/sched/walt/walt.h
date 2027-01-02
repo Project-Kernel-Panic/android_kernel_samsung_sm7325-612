@@ -20,6 +20,7 @@
 #include <linux/cpuidle.h>
 #include <linux/sched/clock.h>
 #include <trace/hooks/cgroup.h>
+#include <linux/xr_qi.h>
 
 #define MSEC_TO_NSEC (1000 * 1000)
 
@@ -999,6 +1000,7 @@ static inline unsigned long uclamp_task_util(struct task_struct *p)
 static inline int per_task_boost(struct task_struct *p)
 {
 	struct walt_task_struct *wts = (struct walt_task_struct *)android_task_vendor_data(p);
+	int boost;
 
 	if (wts->boost_period) {
 		if (walt_sched_clock() > wts->boost_expires) {
@@ -1008,10 +1010,19 @@ static inline int per_task_boost(struct task_struct *p)
 		}
 	}
 
-	if (!(soc_feat(SOC_ENABLE_PER_TASK_BOOST_ON_MID_BIT)) && (wts->boost == TASK_BOOST_ON_MID))
+	boost = wts->boost;
+	/*
+	 * HyperOS 4 xr_qi classifies QoS tasks with max(static, dynamic)
+	 * level > 5.  Reuse WALT's existing per-task boost policy instead
+	 * of importing Xiaomi's separate scheduler plugin.
+	 */
+	if (p && is_qos_task(p) && boost < TASK_BOOST_ON_MAX)
+		boost = TASK_BOOST_ON_MAX;
+
+	if (!(soc_feat(SOC_ENABLE_PER_TASK_BOOST_ON_MID_BIT)) && (boost == TASK_BOOST_ON_MID))
 		return 0;
 
-	return wts->boost;
+	return boost;
 }
 
 static inline int cluster_first_cpu(struct walt_sched_cluster *cluster)
